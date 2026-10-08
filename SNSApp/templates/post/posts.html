@@ -1,36 +1,92 @@
+<!-- 投稿一覧に必要な部分だけ作るHTMLファイル -->
+<!-- 投稿一覧、新規投稿フォーム、削除フォーム -->
+
 {% extends "base.html" %}
+<!-- このpost.htmlはbase.htmlを土台として使います -->
 
 {% block title %}タイムライン{% endblock %}
+<!-- ブラウザのタブにタイムラインと表示 -->
+ <!-- base.htmlの＜title＞に入る -->
 
 {% block page_css %}
+<!-- base.htmlの中にあるpage_cssに内容を入れる -->
+
 <link rel="stylesheet" href="{{ url_for('static', filename='css/posts.css') }}">
 {% endblock %}
+<!-- このページ専用のCSSファイルとしてposts.cssを読み込む -->
+<!-- url_for('static', filename='css/posts.css'->ファイルのある場所を伝えてる -->
 
 {% block content %}
+<!-- bace.htmlの中にあるcontentにこの下の本文を入れる -->
+ 
 <div class="page-posts">
-  <!-- メイン -->
+  <!-- このページの内容をひとまとめにしてる -->
+  
   <main>
+
     <div class="page-title">
       <h1>タイムライン</h1>
     </div>
+      <!-- ページに表示するタイトル -->
+
     {% with messages = get_flashed_messages(with_categories=true) %}
+      <!-- Flask側で一時的に保存してあるメッセージを取り出してmessagesという名前で扱う -->
+      <!-- get_flashed_messages->Flaskの機能（一時的に保存されているフラッシュメッセージを取り出す） -->
+      <!-- with_categories=true->メッセージ本文だけじゃなくてカテゴリーもください -->
+      <!-- カテゴリ->メッセージの種類（成功メッセージなのかエラーメッセージなのか区別する） -->
+
     {% if messages %}
+    <!-- もしmessagesの中にメッセージが入っていたら -->
+
     <div class="flash-messages">
+      <!-- フラッシュメッセージをひとまとめにする -->
+
       {% for category, message in messages %}
+        <!-- messagesの中に入っているcategoryとmessageのセットで通知として一つずつ取り出す-->
+
       <div class="flash flash-{{ category }}">
+        <!-- 通知を表示するための箱を作ってクラス名もそれに応じてつける -->
+         <!-- categoryがsuccessならクラス名はflash-success -->
+          <!-- categoryがerrorならクラス名はflash-error -->
+
         {{ message }}
+          <!-- さっきのmessageの本文を画面に表示 -->
+
       </div>
       {% endfor %}
+      <!-- さっき始めた{% for category, message in messages %}の繰り返しはここまで -->
+
     </div>
+      <!-- <div class="flash-messages">おしまい -->
+
     {% endif %}
+        <!-- {% if messages %}おしまい -->
+
     {% endwith %}
+        <!-- {% with messages = get_flashed_messages(with_categories=true) %}おしまい -->
+        <!-- フラッシュメッセージの表示部分全部おしまい -->
+
+
     <!-- 新規投稿フォーム -->
     <section class="new-post">
+      <!-- 新規投稿フォームをまとめる -->
+
       <form class="new-post-main" action="/posts" method="post">
+        <!-- このフォームに入力した内容を/postあてにPOSTメソッドで送る -->
+
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- ユーザーには見えないように CSRF対策用のトークンをフォームに入れる-->
+         <!-- value="{{ csrf_token() }}"->Flask側が作ったCSRFトークンを入れています。 -->
+        <!-- CSRF->本人が意図していないのに、別サイトなどから勝手に投稿や削除を実行される攻撃 -->
+
         <textarea name="content" placeholder="いま何してる？"></textarea>
+        <!-- 投稿本文を書くための入力欄 -->
+         <!-- name="content"->フォーム送信時にFlask側でrequest.form['content']みたいに受け取る -->
+
         <div class="new-post-footer">
           <button class="btn-primary" type="submit">
+            <!-- このボタンを押したらフォーム内容を送信 -->
+
             投稿する
           </button>
         </div>
@@ -38,30 +94,62 @@
     </section>
 
     {% if posts and posts|length > 0 %}
+    <!-- もしpostsに投稿データが入っていて件数が１件以上あるのなら -->
+     <!-- posts->Flaskから渡された投稿一覧 -->
+      <!-- posts|length->投稿の件数 -->
+
     <section class="post-list">
+      <!-- 投稿一覧まとめ -->
+
       {% for post in posts %}
+      <!-- htmlの中でpostsの中にある投稿を一件づつとりだす -->
+
       <div class="post-card">
         <div class="post-content">
           <div class="post-header">
             <div class="post-user">
               <span class="display-name">{{ post.user_name }}</span>
+              <!-- この投稿をかいた人の名前を画面に表示 -->
+               <!-- app.pyで書いてあるuser_nameが画面に表示される -->
+
             </div>
             <div class="post-time">{{ post.created_at }}</div>
+            <!-- 投稿の作成日時を画面表示 -->
+             <!-- created_atはapp.pyに書いてある -->
+
           </div>
           <div class="post-body">
             {{ post.content }}
           </div>
+          <!-- 投稿本文を画面に表示 -->
+
           <div class="post-footer">
             <div class="post-actions">
+              <!-- 投稿に対してできる操作まとめ -->
+
               <!-- 詳細・コメント画面へ（GET /posts/{post_id}） -->
               <a class="post-btn " href="/posts/{{ post.id }}">詳細</a>
+              <!-- この投稿の詳細ページに移動するリンク -->
 
               {% if post.user_id == user_id %}
+                <!-- この投稿をかいたユーザーのIDと今ログインしているユーザーのIDが同じなら -->
+
               <form action="/posts/{{ post.id }}/delete" method="post">
+                <!-- 投稿を削除するフォーム作成 -->
+
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- ユーザーには見えないように CSRF対策用のトークンをフォームに入れる -->
+                 <!-- 投稿フォームと同じ作り -->
+
                 <button class="post-btn  post-btn-delete" type="submit"
                   onclick="return confirm('この投稿を削除しますか？');">削除</button>
+                  <!-- onclick="return confirm('この投稿を削除しますか？');->ボタンを押したら警告文表示 -->
+                <!-- ユーザーがOKを押す->true    キャンセルを押す->false -->
+                 <!-- return confirm->trueならフォームの送信を続けるfalseなら送信やめる -->
+
               </form>
+                <!-- 削除のボタン押したらこのフォーム送信 -->
+
               {% endif %}
             </div>
           </div>
@@ -70,10 +158,17 @@
       {% endfor %}
     </section>
     {% else %}
+    <!-- {% if posts and posts|length > 0 %}が当てはまらないパターン -->
+
+
     <div class="empty">
       <p>投稿がありません。</p>
     </div>
+    <!-- 投稿０件の時に表示 -->
+
     {% endif %}
+    <!-- {% if posts and posts|length > 0 %}おしまい -->
   </main>
 </div>
 {% endblock %}
+<!-- {% block content %}おしまい -->

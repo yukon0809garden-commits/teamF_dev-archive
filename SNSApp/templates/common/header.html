@@ -1,9 +1,16 @@
 <header>
   <div class="header-inner">
     <a href="{{ url_for('posts_view') }}" class="logo">SNS Sample App</a>
+    <!-- SNS Sample Appをクリックしたら投稿一覧に移動するためのリンク -->
+     <!-- url_for('posts_view')->app.pyに書いてあるやつ -->
 
     {% if session.get('user_id') %}
+    <!-- app.pyのFlaskで使っているsessionにuser_idが入っていたら -->
+     <!-- もしユーザーがログインしていたら -->
+
     <a class="logout" href="{{ url_for('logout') }}">ログアウト</a>
+    <!-- ヘッターにログアウトのリンク表示 -->
+
     {% endif %}
   </div>
 </header>

@@ -1,52 +1,100 @@
+<!-- ログイン画面のHTML -->
+<!-- ログイン画面のタイトル -->
+ <!-- メールアドレス入力欄 -->
+  <!-- パスワード入力欄 -->
+   <!-- ログインボタン -->
+
 {% extends "base.html" %}
+<!-- base.htmlを土台に書いています -->
 
 {% block title %}ログイン - SNS Sample App{% endblock %}
+<!-- base.htmlのtitleに ログイン - SNS Sample Appとかく-->
+ <!-- ブラウザのタブに表示されるタイトル -->
+
 {% block page_css %}
+<!-- bace.htmlにあるpage_cssに内容を入れる -->
+
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 {% endblock %}
-
+<!-- ログイン画面ではcss/auth.cssのCSSを使います -->
 
 {% block content %}
+<!-- base.cssのcontentにこの下のログイン画面本文を入れる -->
+
 <div class="page-auth">
   <main class="page-auth-main">
     <div class="auth-wrapper">
       <div class="card">
         <div class="card-header">
           <h2 class="auth-title">ログイン</h2>
+          <!-- 画面に表示するタイトル -->
+
           <p class="card-subtitle">
             メールアドレスとパスワードを入力してログインしてください。
           </p>
+            <!-- ログイン画面の説明文を画面表示 -->
+
+
+            <!-- ここから下はログイン画面のフラッシュメッセージ部分 -->
           {% with messages = get_flashed_messages(with_categories=true) %}
+          <!-- get_flashed_messages->Flask側でflask()で一時保存したメッセージを取り出す -->
+           <!-- with_categories=true-> メッセージ本文だけじゃなく、カテゴリーも一緒に取ってきて-->
+            <!-- messages =->とってきたフラッシュメッセージをこの下でmessagesとして扱う  -->
+
           {% if messages %}
+            <!-- もし messages の中にフラッシュメッセージが入っていたら -->
+
           <div class="flash-messages">
             {% for category, message in messages %}
+            <!-- messagesの中に入っていいるカテゴリとメッセージをセットで１件づつ取り出す -->
+
             <div class="flash flash-{{ category }}">
+              <!-- { category }部分にmessagesから取り出したカテゴリーを入れてCSS側で識別するクラスをflash-errorとflash-successに分別する -->
+
               {{ message }}
+                <!-- messagesから取り出したmessage本文を画面に表示 -->
+
             </div>
             {% endfor %}
           </div>
           {% endif %}
           {% endwith %}
+          <!-- ログイン画面のフラッシュメッセージここまで -->
         </div>
 
         <form class="auth-form" method="post">
+          <!-- ここからログイン用フォームを始めてPOSTメソッドで送る -->
+
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <!-- ログインフォームにもCSRF対策用のトークンを、画面には見えない形で入れておく -->
+          <!-- name="csrf_token"->ポストメソッドでapp.pyに送られてFlaskがCSRFトークンとして認識する目印になる -->
           <!-- ===== フォームフィールド ===== -->
           <div>
             <label>メールアドレス</label>
             <input type="text" placeholder="メールアドレス" name="email" />
+            <!--  name="email" ->ポストメソッドを使ってemailという名前でapp.pyに送ってる -->
+
           </div>
 
           <div>
             <label>パスワード</label>
             <input type="password" placeholder="パスワード" name="password" />
+            <!-- passwordという名前でapp.pyに送ってる -->
+             <!--type="password"->入力した値は伏字になる  -->
+
           </div>
 
           <div class="auth-button-container">
+            <!-- ログインボタンと新規登録へのリンクまとめ -->
+
             <button class="auth-button" type="submit">LOGIN</button>
+            <!-- ログインボタン -->
+
             <a class="switch-auth-mode" href="{{ url_for('signup_view') }}">
               新規登録はこちら
             </a>
+            <!-- 新規登録ページへのリンク -->
+
           </div>
         </form>
       </div>

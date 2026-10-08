@@ -1,22 +1,35 @@
 {% extends "base.html" %}
+<!-- この post_detail.html も、base.html を土台として使う -->
 
 {% block title %}タイムライン{% endblock %}
+<!-- タブに表示されるタイトル -->
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/posts.css') }}">
 {% endblock %}
+<!-- この投稿詳細ページでも posts.css を読み込む -->
 
 {% block content %}
+base.html の contentに投稿詳細ページの本文を入れる
+
 <div class="page">
   <main>
     <div class="page-title">
       <h1>投稿詳細</h1>
       <a class="back-timeline" href="/posts">タイムラインに戻る</a>
     </div>
+    <!-- ページ上部に『投稿詳細』という見出しと、『タイムラインに戻る』リンクを表示する -->
+
     {% with messages = get_flashed_messages(with_categories=true) %}
+    <!-- Flask側で一時保存された通知を「カテゴリー付き」で取り出します -->
+
     {% if messages %}
+    <!-- もし通知があれば -->
+
     <div class="flash-messages">
       {% for category, message in messages %}
+      <!-- 通知の中からカテゴリとメッセージを一件づつと取り出す -->
+
       <div class="flash flash-{{ category }}">
         {{ message }}
       </div>
@@ -32,22 +45,40 @@
           <div class="post-header">
             <div class="post-user">
               <span class="display-name">{{ post.user_name }}</span>
+              <!-- この投稿を書いたユーザー名を画面に表示 -->
+               <!-- app.pyで post['user_name'] = User.get_name_by_id(post['user_id'])で名前を取得してある-->
+
             </div>
             <div class="post-time">{{ post.created_at }}</div>
+              <!-- 投稿日時を画面に表示 -->
+
           </div>
           <div class="post-body">
             {{ post.content }}
           </div>
+            <!-- 投稿本文画面表示 -->
+
           <div class="post-footer">
+            <!-- 削除ボタンと投稿に対する操作部分をまとめる -->
+
             <div class="post-actions">
 
               {% if post.user_id == user_id %}
+                <!-- もしこの投稿を書いた人のIDと、今ログインしている人のIDが同じなら -->
+
               <!-- 投稿削除 -->
               <form action="/posts/{{ post.id }}/delete" method="post">
+                <!--この投稿を削除するためのリクエストを送るフォーム  -->
+
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- 削除リクエストが本当にこのアプリの画面から送られたものか確認するためのCSRFトークンを、見えない形で一緒に送る -->
+                 
+
                 <button class="post-btn  post-btn-delete" type="submit"
                   onclick="return confirm('この投稿を削除しますか？');">削除</button>
               </form>
+              <!--削除ボタンを表示して、押されたら確認画面を出し、OKならフォームを送信する  -->
+
               {% endif %}
             </div>
           </div>
@@ -63,17 +94,23 @@
       <section class="new-post">
         <form class="new-post-main" action="/posts/{{ post.id }}/comments" method="post">
           <textarea name="content" placeholder="コメントを入力..."></textarea>
+          <!-- name="content"を利用してFlask側からrequest.form.get('content')で受け取る -->
+
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="new-post-footer">
             <button class="btn-primary" type="submit">
               投稿する
             </button>
+            <!-- 投稿するボタン -->
+
           </div>
         </form>
       </section>
 
       <!-- コメント一覧 -->
       {% if comments and comments|length > 0 %}
+      <!-- もしコメントが１件以上あれば -->
+
       <section class="comment-list">
         {% for comment in comments %}
         <div class="comment-card">
@@ -81,12 +118,18 @@
             <div class="comment-header">
               <div class="comment-user">
                 <span class="display-name">{{ comment.user_name }}</span>
+                <!-- コメントを書いた人の名前画面に表示 -->
+
               </div>
               <div class="comment-time">{{ comment.created_at }}</div>
+              <!-- コメントを書いた日時表示 -->
+
             </div>
             <div class="comment-body">
               {{ comment.content }}
             </div>
+            <!-- コメントの本文表示 -->
+
           </div>
         </div>
         {% endfor %}
@@ -95,6 +138,8 @@
       <div class="empty">
         コメントがありません。
       </div>
+      <!-- もしコメントが０件ならコメントだありませんと表示 -->
+
       {% endif %}
     </section>
   </main>

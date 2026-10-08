@@ -1,3 +1,5 @@
+# MySQLとFlask複数のコンテナをどう動かすかをまとめた設計図
+
 # db(MySQL),app(Flask)のコンテナを作成
 services:
   db:
@@ -26,42 +28,78 @@ services:
       - .env
     # DBのコンテナのヘルスチェックを行う
     # mysqladmin(MySQLサーバーの管理を行うクライアントを使ってDBコンテナ自身(127.0.0.1)にpingを送ってヘルスチェックを行う
+    # MySQLコンテナで使う環境変数を.envから読み込んでください
+
     healthcheck:
+     # MySQLが本当に使える状態になっているかDokerが定期的に巡回する設定
+
       test: mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD
-      # ヘルスチェックのインターバルは10秒
+      # DockerがMySQLにちゃんと起動できてる？って聞いてる
+
       interval: 10s
-      # タイムアウト時間は10秒
+      # ヘルスチェックのインターバルは10秒
+      # １０秒ごとに確認
+
       timeout: 10s
-      # リトライ回数は3回
+       # タイムアウト時間は10秒
+      #  一回の確認で１０秒応答がなければ失敗扱い
+      
       retries: 3
-      # ヘルスチェックが失敗しても無視する時間は30秒
+      # リトライ回数は3回
+      # ３回失敗したら正常ではないと判断
+
+     
       start_period: 30s
+       # ヘルスチェックが失敗しても無視する時間は30秒
+      #  起動直後３０秒くらいはすぐにSQLを準備中で応答なくても待ってあげる
+     
 
   app:
-    # コンテナ名をFlaskに設定
+    # Flaskアプリ用のサービス設計
+
     container_name: Flask
     # FlaskのDockerfileをビルドする
+  # このコンテナのなまえはFlaskです
+
     build:
-      # ビルドコンテキストはカレントディレクトリ
+    # FlaskのDockerfileをビルドする
+    # このFlaskコンテナを既存の完成イメージではなくDockerfileから自分で作って
+      
       context: .
+      # ビルドコンテキストはカレントディレクトリ
+      # Dockerイメージを作る基準の場所はこのプロジェクトの現在のディレクトリ
+
       dockerfile: Docker/Flask/Dockerfile
+      # Flaskコンテナを作るときは、このDockerfileを使ってください->Docker/Flask/Dockerfile
+
     # ボリュームを指定
     # ローカルのカレントディレクトリをコンテナの/codeにマウントする
     volumes:
       - ./SNSApp:/code
-    # ローカルのFlaskポートとコンテナの5000番ポートをつなぐ
+    #  PCにある./SNSApp フォルダを、Flaskコンテナ内の /code に接続する
+    # このコードによりVSコードでアプリを編集するとコンテナの中にも反映される
+
+    # 自分のPCののFlaskポートとコンテナの5000番ポートをつなぐ
     ports:
       - "${FLASK_PORT}:5000"
     # コマンドを実行
     #  command: bash -c "python app.py"
     # 先にdbを起動してからappを起動する
+
+
     depends_on:
       db:
         # dbのヘルスチェックが終わってからappを起動させる
         condition: service_healthy
     # .envファイルから環境変数を読み込む
+    # FlaskはMySQLが起動しただけでなくhelthcheckにで成功してから使える状態にする
+    # helthcheckは上に書いてあるやつ
+    # helthcheckとdepends_onでFlaskがMySQLより先走らないよにする仕組みにしてる
+
     env_file:
       - .env
+      # Flask側にも.envの内容を渡す
 
 volumes:
   mysql_data:
+  # mysql_data という名前のDockerボリュームを使います

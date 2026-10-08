@@ -15,5 +15,7 @@ RUN pip install -U pip && \
     pip install -r requirements.txt
 # ソースコードをコンテナにコピー
 COPY . /code/
+
 # Flaskのアプリケーションを実行
 CMD ["python", "app.py"]
+# Flask起動時にpython app.pyを実行

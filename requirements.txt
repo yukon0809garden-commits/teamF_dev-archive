@@ -1,3 +1,5 @@
+# 必要なライブラリ一覧
+
 certifi==2022.9.14
 cffi==1.15.1
 charset-normalizer==2.1.1
