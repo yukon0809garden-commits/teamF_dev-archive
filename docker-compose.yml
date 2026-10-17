@@ -3,8 +3,7 @@
 # db(MySQL),app(Flask)のコンテナを作成
 services:
   db:
-    # コンテナ名をmysqlに設定
-    container_name: MySQL
+    
     # MySQLのDockerfileをビルドする
     build:
       # ビルドコンテキストはカレントディレクトリ
@@ -57,9 +56,8 @@ services:
   app:
     # Flaskアプリ用のサービス設計
 
-    container_name: Flask
+  
     # FlaskのDockerfileをビルドする
-  # このコンテナのなまえはFlaskです
 
     build:
     # FlaskのDockerfileをビルドする
