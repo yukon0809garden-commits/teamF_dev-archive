@@ -1,6 +1,12 @@
 # 共通設定
-from flask import Flask
+from flask import Flask,request,redirect,render_template,session,flash,abort,url_for
+from flask_wtf.csrf import CSRFProtect
+from datetime import timedelta
+import hashlib
+import uuid
+import re  
 import os
+# from models import User,Post,Comment（モデル実装後に読み込みを有効にします）
     # 必要なライブラリをまとめる
 
 app=Flask(__name__)
