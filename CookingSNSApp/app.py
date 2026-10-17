@@ -8,7 +8,8 @@ import re
 import os
 # from models import User,Post,Comment（モデル実装後に読み込みを有効にします）
     # 必要なライブラリをまとめる
-
+EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
+# メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
 app=Flask(__name__)
