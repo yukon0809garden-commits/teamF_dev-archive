@@ -9,12 +9,17 @@ import os
 # from models import User,Post,Comment（モデル実装後に読み込みを有効にします）
     # 必要なライブラリをまとめる
 
+SESSION_DAYS=30
+# セッションを続ける日数３０日
 app=Flask(__name__)
     # Flaskアプリを作成
-    # 環境変数から設定を読みこむ
-
 app.secret_key=os.getenv('SECRET_KEY')
     # セッションで使う秘密鍵を設定
+app.permanent_session_lifetime=timedelta(days=SESSION_DAYS)
+# Flaskのセッションを３０日に設定
+csrf=CSRFProtect(app)
+    # このアプリにCSRF対策を有効にする
+
 # ユーザー認証
     # 新規登録
         # GET /register：新規登録フォームを表示する
