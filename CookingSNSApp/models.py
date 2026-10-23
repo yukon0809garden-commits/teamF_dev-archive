@@ -1,4 +1,15 @@
-# 共通DB接続[担当：せった]
+# 共通DB接続[担当：タヌキ]
+from flask import abort
+# Flaskからabortというエラー処理用の機能の読み込み
+import pymysql
+# PythonからMySQLを扱うためのpymysql読み込み
+
+# from util.DB import DB #（DB.pyの実装後有効にします）
+# util/DB.pyのDBクラスの読み込み
+
+# db_pool =DB.init_db_pool() #(DB.py実装後有効にします)
+# 初期起動時にコネクションプールを作成、接続を確立する
+
 
 # ユーザー関係[担当:タヌキ]
 class User:
@@ -81,4 +92,4 @@ class User:
 
 # 投稿関係[担当：湯コン]
 
-# コメント関係[担当：せった]
+# リアクション関係[担当：タヌキ]

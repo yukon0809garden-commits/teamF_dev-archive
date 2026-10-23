@@ -6,7 +6,7 @@ import hashlib
 import uuid
 import re  
 import os
-# from models import User,Post,Comment（モデル実装後に読み込みを有効にします）
+from models import User#,Post,Reaction（モデル実装後に読み込みを有効にします）
     # 必要なライブラリをまとめる
 EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
