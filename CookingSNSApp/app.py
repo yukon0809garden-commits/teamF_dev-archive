@@ -6,7 +6,7 @@ import hashlib
 import uuid
 import re  
 import os
-# from models import User,Post,Comment（モデル実装後に読み込みを有効にします）
+from models import User#,Post,Reaction（モデル実装後に読み込みを有効にします）
     # 必要なライブラリをまとめる
 EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
@@ -20,15 +20,125 @@ app.permanent_session_lifetime=timedelta(days=SESSION_DAYS)
 # Flaskのセッションを３０日に設定
 csrf=CSRFProtect(app)
     # このアプリにCSRF対策を有効にする
-
+# ルートページのリダイレクト処理
+@app.route('/',methods=['GET'])
+# アプリの一番最初のURLにアクセスされたときの処理
+def index():
+    user_id = session.get('user_id')
+    # ログインしている人のユーザーIDを確認
+    if user_id is None:
+    # ユーザーIDがなかったら
+        return redirect(url_for('login_view'))
+        # ログインページに移動
+    return redirect(url_for('posts_view'))
+    # user_idがあれば投稿一覧ページに移動
 # ユーザー認証
     # 新規登録
         # GET /register：新規登録フォームを表示する
         # POST /api/register：フォームから受け取った情報でユーザーを登録する
+@app.route('/register',methods=['GET'])
+# /registerにGETリクエストが来たらこの下の関数で処理
+def register_view():
+    if session.get('user_id') is not None:
+        return redirect(url_for('posts_view'))
+        # すでにログイン済みなら投稿一覧に移動
+    return render_template('auth/signup.html')
+        # ログインしていない人は新規登録のsignup.htmlを表示
+@app.route('/register',methods=['POST'])
+# 新規登録画面から登録
+def register_process():
+    name=request.form.get('name','').strip()
+    # 入力された名前を取得
+    email=request.form.get('email','').strip()
+    # 入力されたメールアドレスを取得
+    password=request.form.get('password','')
+    # 入力されたパスワードを取得
+    password_confirmation=request.form.get('password_confirmation','')
+    # 入力された確認用パスワード取得
+
+    if not name or not email or not password or not password_confirmation:
+    # 入力欄に空がないか確認
+        flash("空のフォームがあります",'error')
+        # エラーメッセージとカテゴリーを一時保存
+        return redirect(url_for('register_view'))
+        # 登録画面に移動
+
+    if password!=password_confirmation:
+        # もしパスワードと確認用パスワードが違っていたら
+        flash ('二つのパスワードの値が違います','error')
+        # パスワードと確認用パスワードが一致しないエラーとカテゴリを一時保存
+        return redirect(url_for('register_view'))
+        # 登録ページに移動
+
+    if re.match(EMAIL_PATTERN,email) is None:
+        # 入力されたネールアドレスの形式チェック
+        flash('正しいメール形式ではありません','error')
+        return redirect(url_for('register_view'))
+        # 登録ページに移動
+
+    # 既存ユーザーのチェック
+    registered_user=User.find_by_email(email)
+    # データベースに同じメールが登録されているかチェック
+    if registered_user is not None:
+    # 登録しているユーザーが見つかれば
+        flash('既に登録されているユーザーです','error')
+        # メールの重複エラーとカテゴリを一時保存
+        return redirect(url_for('register_view'))
+        # 登録ページに移動
+    hashed_password=hashlib.sha256(password.encode('utf-8')).hexdigest()
+    # 入力されたパスワードをハッシュ化する
+    user_id=User.create(name,email,hashed_password)
+    # modeles.pyで定義されているユーザークラスを呼び出す
+    session['user_id']=user_id
+    # 新しく作ったユーザーのIDをsessionに保存
+    return redirect(url_for('posts_view'))
+    # 投稿一覧ページに移動
+
     # ログイン
         # GET /login：ログインフォームを表示する
         # POST /api/login：入力された情報を確認し、ログイン状態にする
         # 専用画面なし
+@app.route('/login',methods=['GET'])
+def login_view():
+    if session.get('user_id') is not None:
+        return redirect(url_for('posts_view'))
+        # ログイン済みなら投稿一覧に移動
+    return render_template('auth/login.html')
+    # 未ログインの人にlogin.htmlを表示
+
+@app.route('/login',methods=['POST'])
+# /loginにPOSTリクエストが来たら
+def login_process():
+    email= request.form.get('email','').strip()
+    # ログインフォームに入力されたメールを受け取る
+    password= request.form.get('password','')
+    # ログインフォームに入力されたパスワードを受け取る
+    if email =='' or password == '':
+        flash ('メールアドレスかパスワードが入力されていません','error')
+        # エラーメッセージとカテゴリを一時保存
+    else:
+        # メールとパスワードが入力されていたら
+        user=User.find_by_email(email)
+        # 入力されたメールをデータベースから探す
+        if user is None:
+            # DBにメールアドレスがなかったら
+            flash('メールアドレスかパスワードが違います','error')
+        else:
+            # メールールアドレスがデータベースから見つからば
+            hashPassword=hashlib.sha256(password.encode('utf-8')).hexdigest()
+            # 入力されたパスワードをハッシュ化
+            if hashPassword != user["password"]:
+                flash('メールアドレスかパスワードが違います','error')
+                # エラーメッセージとカテゴリを一時保存
+            else:
+                # 入力したパスワードをハッシュ化した値がデータベースと一致したら
+                session['user_id']=user["id"]
+                return redirect(url_for('posts_view'))
+                # ログイン成功
+                # 投稿一覧画面に移動
+    return redirect(url_for('login_view'))
+    # ログインに失敗したらログインページに移動
+    
     # ログインユーザー取得
         # GET /api/me：現在ログインしているユーザーの情報を取得する
         # 専用画面なし
