@@ -165,6 +165,89 @@ def login_process():
     # 専用の画面は作らず、ボタンから実行する
 # models.pyの# 投稿関係
 
+from flask import jsonify
+from datetime import datetime
+from models import Post
+
+RESET_HOUR = 3  # リセット時刻（チームで確定後に変更）
+
+# 投稿削除処理
+@app.route('/api/meals/<int:post_id>', methods=['DELETE']) # 【変更】API用のURLに変更し、DELETEメソッドを使用
+def api_delete_post(post_id):                              # 【変更】手本(delete_post)との関数名重複を防ぐため変更
+
+    user_id = session.get('user_id')
+    if user_id is None:
+        # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
+        return jsonify({'error': 'ログインが必要です'}), 401
+
+    post = Post.find_by_id(post_id)
+    if post is None:
+        # 【変更】HTMLエラー(abort)ではなく、404エラーとJSONを返す（論理削除済みも含む）
+        return jsonify({'error': '投稿が見つかりません'}), 404
+
+    if post['user_id'] != user_id:
+        # 【変更】他人の投稿なので403エラー（権限なし）とJSONを返す
+        return jsonify({'error': 'この投稿を削除する権限がありません'}), 403
+
+    Post.delete(post_id)
+
+    # 【変更】画面移動ではなく、削除完了メッセージをJSONで返却
+    return jsonify({'message': '削除しました'}), 200
+
+
+# 投稿詳細処理（閲覧用のため403チェックは不要）
+@app.route('/api/meals/<int:post_id>', methods=['GET']) # 【変更】API用のURLに変更（GETメソッド）
+def api_get_post(post_id):                              # 【変更】手本(post_detail_view)との関数名重複を防ぐため変更
+
+    user_id = session.get('user_id')
+    if user_id is None:
+        # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
+        return jsonify({'error': 'ログインが必要です'}), 401
+
+    post = Post.find_by_id(post_id)
+    if post is None:
+        # 【変更】HTMLエラー(abort)ではなく、404エラーとJSONを返す
+        return jsonify({'error': '投稿が見つかりません'}), 404
+
+    post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
+    post['user_name'] = User.get_name_by_id(post['user_id'])
+    # ※【変更】コメント取得(Comment)は別APIで行うため除外
+
+    # 【変更】HTML画面(render_template)ではなく、投稿データをJSONで返却
+    return jsonify(post), 200
+
+
+# 投稿一覧処理
+@app.route('/api/meals', methods=['GET'])                # 【変更】API用のURLに変更（GETメソッド）
+def api_get_posts():                                     # 【変更】手本(posts_view)との関数名重複を防ぐため変更
+
+    user_id = session.get('user_id')
+    if user_id is None:
+        # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
+        return jsonify({'error': 'ログインが必要です'}), 401
+
+    # --- 【新規追加】朝3時の区切り計算 ---
+    now = datetime.now()                                # 現在日時を取得
+    target_time = now.replace(hour=RESET_HOUR, minute=0, second=0, microsecond=0) # 今日の「朝3時00分」を作成
+    if now < target_time:                               # 深夜（0時〜2時59分）なら
+        target_time = target_time - timedelta(days=1)   # 基準を「昨日の朝3時」に1日戻す
+
+    # 【変更】get_all()ではなく、計算した朝3時以降の投稿だけを取得する get_since() を呼ぶ
+    posts = Post.get_since(target_time)
+
+    for post in posts:
+        post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
+        post['user_name'] = User.get_name_by_id(post['user_id'])
+
+    # 【変更】HTML画面(render_template)ではなく、投稿リストをJSONで返却
+    return jsonify(posts), 200
+# タイムライン画面（料理の投稿一覧画面）の表示
+@app.route('/meals', methods=['GET'])
+def posts_view():
+    if session.get('user_id') is None:
+        return redirect(url_for('login_view'))
+    return render_template('post/posts.html')
+
 # [担当：湯コン]
 # =======================================================================================================
 

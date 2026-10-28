@@ -92,4 +92,53 @@ class User:
 
 # 投稿関係[担当：湯コン]
 
+# Postsクラス
+class Post:
+    @classmethod
+    def get_since(cls, since):                          # 【引数の追加】朝3時などの基準日時を外から受け取るため
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                # 【条件の追加】論理削除の除外に加え、作成日時(created_at)が基準日以降の投稿だけに絞り込む
+                sql = "SELECT * FROM posts WHERE  deleted_at IS NULL AND created_at >= %s ORDER BY created_at DESC;"
+                # 【プレースホルダー】SQLに直接埋め込まず %s と (since,) で渡すことでSQLインジェクションを防ぐ
+                cur.execute(sql, (since,))
+                posts = cur.fetchall()
+            return posts
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
+    @classmethod
+    def delete(cls, post_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "UPDATE posts SET deleted_at = NOW() WHERE id = %s;"
+                cur.execute(sql, (post_id,))
+                conn.commit()
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
+    @classmethod
+    def find_by_id(cls, post_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "SELECT * FROM posts WHERE id=%s AND deleted_at IS NULL;"
+                cur.execute(sql, (post_id,))
+                post = cur.fetchone()
+            return post
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
+
 # リアクション関係[担当：タヌキ]
