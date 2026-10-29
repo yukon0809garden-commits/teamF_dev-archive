@@ -138,16 +138,17 @@ def login_process():
                 # 投稿一覧画面に移動
     return redirect(url_for('login_view'))
     # ログインに失敗したらログインページに移動
-    
-    # ログインユーザー取得
-        # GET /api/me：現在ログインしているユーザーの情報を取得する
-        # 専用画面なし
+
     # ログアウト
         # POST /api/logout：ログイン状態を解除する
         # 専用画面なし
-# models.pyの# ユーザー関係
-# 画面遷移図の作成
-
+@app.route('/api/logout', methods=['POST'])
+def logout():
+    session.clear()
+    # /api/logoutにポストメソッドが送られてきたらsession内の情報をすべて消す
+    return redirect(url_for('login_view'))
+    # ログアウト処理が終わったらログイン画面に移動
+    
 # [担当：タヌキ]
 # ======================================================================================================
 
