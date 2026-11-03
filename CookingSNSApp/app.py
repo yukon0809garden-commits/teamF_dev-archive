@@ -251,15 +251,39 @@ def posts_view():
 
 # [担当：湯コン]
 # =======================================================================================================
-
-
 # コメント
     # URL・メソッド：チームで確認
     # コメントの取得・投稿方法：チームで確認
 # （リアクション:採用未定）
+@app.route('api/meals/<int:posts_id>/comments', methods=['POST'])
+def create_reaction(post_id):
+    user_id = session.get('user_id')
+    if user_id is None:
+        return redirect(url_for('login_view'))
+    content = request.form.get('content', '').strip()
+    if content == '':
+        flash('リアクションが選択されていません', 'error')
+        return redirect(url_for('post_detail_view', post_id=post_id))
+    Comment.create(user_id, post_id, content)
+    flash('リアクションしました', 'success')
+    return redirect(url_for('post_detail_view', post_id=post_id))
+
 # エラー処理
     # エラーが起きた場合の画面表示や応答を扱う
     # 対応するエラーの種類・表示内容はチームで確認
+@app.errorhandler(400)
+def bad_request(error):
+    return render_template('error/400.html'), 400
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template('error/404.html'), 404
+
+@app.errorhandler(500)
+def internal_server_error(error):
+    return render_template('error/500.html'), 500
+
+
 # models.pyの# コメント関係
 # models.pyの# 共通DB接続
 # DB.py
