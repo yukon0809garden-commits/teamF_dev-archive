@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html lang="ja">
-    
+
     <head>
         <meta charset="UTF=8">
         <title>{% block title %}きょうのごはん{% endblock %}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-
+        <meta name="viewport" content="width=device-width, initial-scale=1"> 
+        
+        <!--共通CSS-->>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css')}}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/color.css')}}">
+        <!--ページごとのCSS-->>
         {% block page_css %}{% endblock %}
     </head>
 
     <body>
-
+        
+        <!--ヘッダー-->>  
         <header class="site-header">
             <h1>きょうのごはん</h1>
         </header>
 
+        <!--各ページのメインコンテンツ-->>
         {% block content %}{% endblock %}
-
+        
+        <!--ナビゲーション-->> 
         <nav class="bottom-nav">
             <a href="/meals">ホーム</a>
             <a href="/meals/new">投稿</a>
