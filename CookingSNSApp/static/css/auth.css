@@ -41,7 +41,8 @@ form button{
     padding-top: 60px;
 }
 
-.signup-link{
+.signup-link,
+.login-link{
     display: block;
     margin-top: 10px;
     font-size: 12px;
