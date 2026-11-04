@@ -91,43 +91,82 @@ class User:
 
 
 # 投稿関係[担当：湯コン]
-
-# リアクション関係[担当：タヌキ]
-class Reaction:
+class Post:
     @classmethod
-    def create(cls,user_id,posts_id,stamp_id):
-        conn=db_pool.get_conn()
+    def get_since(cls, since):
+        conn = db_pool.get_conn()
         try:
             with conn.cursor() as cur:
-                sql = "INSERT INTO reaction (user_id,posts_id,stamp_id) VALUES (%s,%s,%s);"
-                cur.execute(sql,(user_id,posts_id,stamp_id))
-                conn.commit()
-                # reactionテーブルにユーザーが押した新しいスタンプを1件追加
-                # SQL文を実行して変更確定
+                # 削除されておらず、基準日時以降に作成された投稿を取得
+                sql = "SELECT * FROM posts WHERE deleted_at IS NULL AND created_at >= %s ORDER BY created_at DESC;"
+                cur.execute(sql, (since,))
+                posts = cur.fetchall()
+            return posts
         except pymysql.Error as e:
-            print(f'エラーが発生しています:{e}')
+            print(f'エラーが発生しています：{e}')
             abort(500)
-            # 発生したエラーをターミナルに表示
-
         finally:
             db_pool.release(conn)
 
     @classmethod
-    def get_by_posts_id(cls,posts_id):
-        conn=db_pool.get_conn()
+    def delete(cls, post_id):
+        conn = db_pool.get_conn()
         try:
             with conn.cursor() as cur:
-                sql = "SELECT * FROM reaction WHERE posts_id=%s ORDER BY created_at;"
-                cur.execute(sql,(posts_id,))
-                reactions = cur.fetchall()
-                # reactionテーブルから指定したposts_idについているリアクションを全部取ってきてreactionに代入
-            
-            return reactions
+                # 削除日時を記録して論理削除する
+                sql = "UPDATE posts SET deleted_at = NOW() WHERE id = %s;"
+                cur.execute(sql, (post_id,))
+                conn.commit()
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
 
+    @classmethod
+    def find_by_id(cls, post_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "SELECT * FROM posts WHERE id=%s AND deleted_at IS NULL;"
+                cur.execute(sql, (post_id,))
+                post = cur.fetchone()
+            return post
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
+
+# リアクション関係[担当：タヌキ]
+class Reaction:
+    @classmethod
+    def create(cls, user_id, posts_id, stamp_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "INSERT INTO reaction (user_id,posts_id,stamp_id) VALUES (%s,%s,%s);"
+                cur.execute(sql, (user_id, posts_id, stamp_id))
+                conn.commit()
+                # ユーザーが押したリアクションを1件追加
         except pymysql.Error as e:
             print(f'エラーが発生しています:{e}')
             abort(500)
-            # ターミナルにエラー表示
+        finally:
+            db_pool.release(conn)
 
+    @classmethod
+    def get_by_posts_id(cls, posts_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "SELECT * FROM reaction WHERE posts_id=%s ORDER BY created_at;"
+                cur.execute(sql, (posts_id,))
+                reactions = cur.fetchall()
+            return reactions
+        except pymysql.Error as e:
+            print(f'エラーが発生しています:{e}')
+            abort(500)
         finally:
             db_pool.release(conn)
