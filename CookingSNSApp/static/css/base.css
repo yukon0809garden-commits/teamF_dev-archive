@@ -1,0 +1,79 @@
+/*ページ全体の基本設定*/
+* {
+    box-sizing: border-box;
+}
+
+/*ページ全体の余白、フォント、行間、色など*/
+body {
+    margin: 0;
+    font-family: "Zen Maru Gothic", sans-serif;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+/*全体をスマホサイズに合わせる*/
+.app-container {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+/*ヘッダー全体の設定*/
+.site-header {
+    text-align: center;
+    padding: 16px;
+}
+
+/*ヘッダーの中のタイトル設定*/
+.site-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+/*メインコンテンツ*/
+main {
+    padding: 16px;
+}
+
+/*下部ナビゲーション*/
+.bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+/*画像が親要素からはみ出ない設定*/
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/*ボタンや入力欄のフォント*/
+button,
+input,
+textarea,
+select {
+    font:inherit;
+}
+
+/*入力欄などの文字色*/
+input,
+textarea,
+select {
+    color: var(--text-color);
+}
+
+/*入力欄などの案内文字など*/
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-sub);
+}
+
+/*フォームのラベル*/
+.form-label {
+    color: var(--text-sub);
+}
+
