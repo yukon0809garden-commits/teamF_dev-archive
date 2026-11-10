@@ -4,10 +4,10 @@ from flask import abort
 import pymysql
 # PythonからMySQLを扱うためのpymysql読み込み
 
-# from util.DB import DB #（DB.pyの実装後有効にします）
+# from util.DB import DB 
 # util/DB.pyのDBクラスの読み込み
 
-# db_pool =DB.init_db_pool() #(DB.py実装後有効にします)
+# db_pool =DB.init_db_pool() 
 # 初期起動時にコネクションプールを作成、接続を確立する
 
 
