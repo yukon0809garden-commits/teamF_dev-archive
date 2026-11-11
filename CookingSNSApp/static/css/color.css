@@ -1,0 +1,21 @@
+:root{
+    /*背景色*/
+    --bg-color:#F7F4EB;
+    /*カードの背景色*/
+    --card-bg:#E5DED1;
+
+    /*メインカラー(タイトル)*/
+    --primary-color:#7D9678;
+    /*アクセントカラー(ボタン)*/
+    --accent-color:#D77B54;
+
+    /*文字色(入力文字)*/
+    --text-color:#453D35;
+    /*その他の文字色*/
+    --text-sub:#757575;
+
+    /*枠線など*/
+    --border-color:#DCD3C5;
+
+
+}
