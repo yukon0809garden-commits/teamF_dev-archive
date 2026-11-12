@@ -1,0 +1,48 @@
+/*投稿カードの配置*/
+.card-container {
+    display: flex;
+    flex-direction: column; /*縦に並べる*/
+    gap: 10px;
+}
+
+/*投稿カード*/
+.meal-card {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    background-color: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/*料理画像*/
+.meal-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: contain; 
+    display: block;
+    margin-top: 12px;
+}
+
+/*カード内の文章*/
+.card-body {
+    padding: 16px;
+}
+
+/*料理名*/
+.meal-title {
+    margin: 0 0 6px;
+}
+
+/*料理の説明文*/
+.meal-text {
+    margin: 0;
+}
+
+/*詳細リンク*/
+.detail-link {
+    display: block;
+    text-align: right;
+    margin-top: 10px;
+    text-decoration: none;
+}
