@@ -9,18 +9,32 @@ body {
     font-family: "Zen Maru Gothic", sans-serif;
     line-height: 1.6;
     color: var(--text-color);
-    background-color: var(--background-color);
+    background-color: var(--bg-color);
+}
+
+/*ページ全体のスクロールを止める*/
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
 }
 
 /*全体をスマホサイズに合わせる*/
 .app-container {
     width: 100%;
-    max-width: 450px;
+    max-width: 600px;
+    height: 100%;
     margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 /*ヘッダー全体の設定*/
 .site-header {
+    flex-shrink: 0;
     text-align: center;
     padding: 16px;
 }
@@ -28,22 +42,76 @@ body {
 /*ヘッダーの中のタイトル設定*/
 .site-header h1 {
     margin: 0;
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 28px;
+    font-weight: 600;
     color: var(--primary-color);
 }
 
 /*メインコンテンツ*/
 main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     padding: 16px;
+    box-sizing: border-box;
 }
 
 /*下部ナビゲーション*/
+
 .bottom-nav {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 12px 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+
     display: flex;
-    justify-content: space-around;
+    justify-content: center;
+    gap: 64px;
     align-items: center;
+
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--border-color);
 }
+
+/*ナビゲーションのアイコンの下に文字を配置*/
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    color: var(--primary-color); /*ホーム・マイページの色*/
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.nav-item--post {
+    color: var(--accent-color);
+}
+
+.nav-item {
+    color: var(--text-sub);              /* 文字はグレー */
+}
+
+.nav-item svg {
+    color: var(--primary-color);         /* アイコンは緑 */
+}
+
+.nav-item--post svg {
+    color: var(--accent-color);          /* 投稿アイコンはオレンジ */
+}
+
+.nav-item svg {
+    width: 32px;      /* 24px → 32px */
+    height: 32px;
+}
+
+.nav-item span {
+    font-size: 10px;          /* 12px → 10px */
+    letter-spacing: -0.05em;  /* 字間を少し詰める */
+}
+
 
 /*画像が親要素からはみ出ない設定*/
 img {
