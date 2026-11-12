@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 
+{% block title %}ホーム{% endblock %}
+
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/posts.css')}}">
 {% endblock %}
 
 {% block content %}
+<header class="page-header">
+    <h1 class="page-title">ホーム</h1>
+</header>
+
 <div class="card-container">
     <!--料理カード1-->
     <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample1.jpg') }}" alt="料理の写真">
+        <img src="{{ url_for('static', filename='images/sample2.jpg') }}" alt="料理の写真">
 
         <div class="card-body">
-            <h3 class="meal-title">生姜焼き</h3>
-            <!--<p class="meal-text">割とうまくできた！</p>-->
+            <h3 class="meal-title">鶏肉の野菜炒め</h3>
+            <!--<p class="meal-text">残り物で作った！</p>-->
 
             <a href="#" class="detail-link">詳細を見る</a>
         
@@ -23,11 +29,11 @@
 
       <!--料理カード2-->
     <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample2.jpg') }}" alt="料理の写真">
+        <img src="{{ url_for('static', filename='images/sample1.jpg') }}" alt="料理の写真">
 
         <div class="card-body">
-            <h3 class="meal-title">鶏肉の野菜炒め</h3>
-            <!--<p class="meal-text">残り物で作った！</p>-->
+            <h3 class="meal-title">生姜焼き</h3>
+            <!--<p class="meal-text">割とうまくできた！上出来！</p>-->
 
             <a href="#" class="detail-link">詳細を見る</a>
         
