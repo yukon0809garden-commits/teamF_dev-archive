@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}投稿詳細{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/post_detail.css')}}">
+{% endblock %}
+
+{% block content %}
+<!--詳細ヘッダーの位置-->
+<header class="detail-header">
+    <!--戻るアイコン-->
+    <a href="/dev/posts" class="return-btn" aria-label="詳細を閉じてホームへ戻る">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left preview-icon">
+        <path d="m12 19-7-7 7-7"/>
+        <path d="M19 12H5"/>
+    </svg>
+    </a>
+    <!--詳細ヘッダータイトル-->
+    <h1 class="detail-title">投稿詳細</h1>
+</header>
+
+<!--詳細の中身-->
+<article class="detail-card">
+    <!--料理写真-->
+    <img src="{{url_for('static',filename='images/sample2.jpg')}}" alt="料理の写真" class="detail-image">
+    
+    <!--投稿者-->
+    <div class="detail-user">
+        <div class="user-icon"></div>
+        <div class="user-info">
+            <span class="user-name">みお</span>
+            <span class="post-time">2時間前</span>
+        </div>
+    </div>
+
+    <!--料理名-->
+    <h2 class="detail-meal-title">鶏肉の炒め物</h2>
+
+    <!--投稿者コメント-->
+    <p class="detail-comment">
+        今日は疲れてたから、冷蔵庫にあるものでささっと作ったよ。<br>
+        あとは作り置き！
+    </p>
+    
+</article>
+{% endblock %}
