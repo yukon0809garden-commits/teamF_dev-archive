@@ -227,13 +227,11 @@ def api_get_posts():                                     # 【変更】手本(po
         # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
         return jsonify({'error': 'ログインが必要です'}), 401
 
-    # --- 【新規追加】朝3時の区切り計算 ---
+    # --- 【変更】投稿から24時間以内の計算 ---
     now = datetime.now()                                # 現在日時を取得
-    target_time = now.replace(hour=RESET_HOUR, minute=0, second=0, microsecond=0) # 今日の「朝3時00分」を作成
-    if now < target_time:                               # 深夜（0時〜2時59分）なら
-        target_time = target_time - timedelta(days=1)   # 基準を「昨日の朝3時」に1日戻す
+    target_time = now - timedelta(hours=DISPLAY_HOURS)  # 基準を「現在時刻の24時間前」に設定
 
-    # 【変更】get_all()ではなく、計算した朝3時以降の投稿だけを取得する get_since() を呼ぶ
+    # 【変更】get_all()ではなく、計算した24時間前以降の投稿だけを取得する get_since() を呼ぶ
     posts = Post.get_since(target_time)
 
     for post in posts:
