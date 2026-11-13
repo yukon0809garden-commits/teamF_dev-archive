@@ -266,7 +266,7 @@ def create_reaction(posts_id):
     if content == '':
         flash('リアクションが選択されていません', 'error')
         return redirect(url_for('post_detail_view', posts_id=posts_id))
-    Comment.create(user_id, posts_id, stamp_id)
+    Reaction.create(user_id, posts_id, stamp_id)
 
     flash('リアクションしました', 'success')
     return redirect(url_for('post_detail_view', posts_id=posts_id))
