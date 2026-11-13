@@ -170,7 +170,7 @@ from flask import jsonify
 from datetime import datetime
 from models import Post
 
-RESET_HOUR = 3  # リセット時刻（チームで確定後に変更）
+DISPLAY_HOURS = 24  # 投稿の表示時間（２４時間のみ）
 
 # 投稿削除処理
 @app.route('/api/meals/<int:post_id>', methods=['DELETE']) # 【変更】API用のURLに変更し、DELETEメソッドを使用
