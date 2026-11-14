@@ -254,7 +254,7 @@ def posts_view():
     # URL・メソッド：チームで確認
     # コメントの取得・投稿方法：チームで確認
 # （リアクション:採用未定）
-@app.route('api/meals/<int:posts_id>/comments', methods=['POST'])
+@app.route('/api/meals/<int:posts_id>/comments', methods=['POST'])
 def create_reaction(posts_id):
     user_id = session.get('user_id')
     if user_id is None:
