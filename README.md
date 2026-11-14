@@ -1,80 +1,121 @@
-RareTECHの入門コース（チームF）
+# RareTECH 入門コース・チームF
+
 ## 開発環境の起動方法
 
-# 前提
+### 前提
+
 - Docker Desktopを起動しておく
 - WindowsではWSLのターミナルを使用する
-- docker-compose.ymlがあるteamF_devフォルダーで実行する
+- `docker-compose.yml` がある `teamF_dev` フォルダーで実行する
 
-# 1. 環境設定ファイルを作成する（初回のみ）
+### 1. 環境設定ファイルを作成する（初回のみ）
 
+すでに `.env` がある場合は、既存の設定を使用します。
+
+`.env` がない場合は、見本をコピーします。
+
+```bash
 cp -i .env.example .env
+```
 
-すでに.envがある場合は、その設定を使用する。
+次の項目の見本値を、自分の開発環境用の値に変更してください。
 
-.envの以下の見本値（replace_with_random_secret_key）を、自分の開発環境用の値に変更する。
+- `DB_PASSWORD`
+- `DB_ROOT_PASSWORD`
+- `SECRET_KEY`
 
-- DB_PASSWORD
-- DB_ROOT_PASSWORD
-- SECRET_KEY
+`SECRET_KEY` は、次のコマンドで生成できます。
 
-ターミナルでSECRET_KEYは次のコマンドで生成できる。
-
+```bash
 python3 -c "import secrets; print(secrets.token_hex(32))"
+```
 
-生成した値を.envのSECRET_KEYに設定する。
-.envはGitHubへ送信しない。
+生成した値を `.env` の `SECRET_KEY` に設定してください。
 
-※DBのパスワードは初回起動前に設定する。初期化済みのDBでは、.envを書き換えるだけではDB内のパスワードは変わらない。
+**`.env` はGitHubへ送信しないでください。**
 
-# 2. ビルドする
+> DBのパスワードは初回起動前に設定します。
+> 初期化済みのDBでは、`.env` を書き換えるだけではDB内のパスワードは変わりません。
 
+### 2. ビルドする
+
+初回や、`requirements.txt`・Dockerfileを変更したときに実行します。
+
+```bash
 docker compose build
+```
 
-初回や、requirements.txt・Dockerfileを変更したときに実行する。
+### 3. 起動する
 
-# 3. 起動する
-
+```bash
 docker compose up -d
+```
 
-# 4. 起動状態を確認する
+### 4. 起動状態を確認する
 
+```bash
 docker compose ps -a
+```
 
-appがUp、dbがUp (healthy)になっていることを確認する。
+- `app`：`Up`
+- `db`：`Up (healthy)`
 
-# 5. ブラウザでアクセスする
+になっていることを確認します。
 
-.envのFLASK_PORTが55000の場合：
+### 5. ブラウザでアクセスする
 
-http://localhost:55000
+`.env` の `FLASK_PORT` が `55000` の場合：
 
-現時点では画面・認証・投稿処理は未実装。
-ルートURL（/）の処理も未実装のため、Not Found（404）が表示される想定。
+[アプリを開く](http://localhost:55000)
 
-# ログの確認
+画面表示やログイン・投稿処理の動作は、最新コードで確認してください。
 
+## ログを確認する
+
+### Flaskアプリ
+
+```bash
 docker compose logs --tail=50 app
+```
+
+### MySQL
+
+```bash
 docker compose logs --tail=50 db
+```
 
-# 停止する
+## 停止・再開する
 
+### 停止
+
+```bash
 docker compose stop
+```
 
+### 再開
 
-再開するときは、再度docker compose up -dを実行する。
+```bash
+docker compose up -d
+```
 
-# 現在の確認状況
+## これまでの確認状況
+
 
 - Dockerイメージのビルド：成功
 - Flaskアプリの読み込み：成功
 - SECRET_KEYの読み込み：確認済み
-- セッション有効期間：30日に設定
+- セッション有効期間の設定値：30日
 - CSRF対策：アプリへの登録を確認
 - Flaskコンテナ：起動確認済み
 - MySQLコンテナ：ヘルスチェック成功
 
-画面表示、認証、アプリからのDB操作、フォーム・APIのCSRF検証は未確認。
-開発用サーバーを使用している。
+### 未確認事項
 
+- 画面表示
+- 認証
+- アプリからのDB操作
+- フォーム・APIのCSRF検証
+- 30日間のログイン維持の動作
 
+> 開発用サーバーを使用しています。
+> `init.sql` の更新は、既存のDBへ自動反映されるとは限りません。
