@@ -19,8 +19,8 @@ form {
 }
 
 form button{
-    background-color: var(--color-accent);
-    color: var(--color-background);
+    background-color: var(--accent-color);
+    color: var(--bg-color);
     border: none;
     border-radius: 15px;
 
@@ -31,7 +31,7 @@ form button{
 
 .auth-container{
     text-align: center;
-    color: var(--color-background);
+    color: var(--bg-color);
     background-color: #7D9678;
     width: 90%;
     max-width:400px;
@@ -51,6 +51,6 @@ form button{
 }
 
 body {
-    background-color: var(--color-primary);
+    background-color: var(--primary-color);
     margin: 0;
 }
