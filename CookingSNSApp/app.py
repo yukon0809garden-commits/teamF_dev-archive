@@ -1,17 +1,19 @@
 # 共通設定
-from flask import Flask,request,redirect,render_template,session,flash,abort,url_for
+from flask import Flask,request,jsonify,redirect,render_template,session,flash,abort,url_for
 from flask_wtf.csrf import CSRFProtect
-from datetime import timedelta
+from datetime import timedelta,datetime
 import hashlib
 import uuid
 import re  
 import os
-from models import User#,Post,Reaction（モデル実装後に読み込みを有効にします）
+from models import User,Post,Reaction
     # 必要なライブラリをまとめる
 EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
+RESET_HOUR = 3  
+# リセット時刻（チームで確定後に変更）
 app=Flask(__name__)
     # Flaskアプリを作成
 app.secret_key=os.getenv('SECRET_KEY')
@@ -166,11 +168,6 @@ def logout():
     # 専用の画面は作らず、ボタンから実行する
 # models.pyの# 投稿関係
 
-from flask import jsonify
-from datetime import datetime
-from models import Post
-
-RESET_HOUR = 3  # リセット時刻（チームで確定後に変更）
 
 # 投稿削除処理
 @app.route('/api/meals/<int:post_id>', methods=['DELETE']) # 【変更】API用のURLに変更し、DELETEメソッドを使用
