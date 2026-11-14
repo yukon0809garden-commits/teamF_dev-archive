@@ -1,0 +1,65 @@
+/*ページヘッダー*/
+.page-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg-color);   /* スクロールした内容が透けないように */
+    padding: 4px 0 12px;
+    text-align: center;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+/*投稿カードの配置*/
+.card-container {
+    display: flex;
+    flex-direction: column; /*縦に並べる*/
+    gap: 10px;
+}
+
+/*投稿カード*/
+.meal-card {
+    width: 100%;
+    margin: 0 auto;
+    background-color: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/*料理画像*/
+.meal-card img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    height: auto;
+    object-fit: cover; 
+    display: block;
+    margin-top: 0;
+}
+
+/*カード内の文章*/
+.card-body {
+    padding: 16px;
+}
+
+/*料理名*/
+.meal-title {
+    margin: 0 0 6px;
+}
+
+/*料理の説明文*/
+.meal-text {
+    margin: 0;
+}
+
+/*詳細リンク*/
+.detail-link {
+    display: block;
+    text-align: right;
+    margin-top: 10px;
+    text-decoration: none;
+}
