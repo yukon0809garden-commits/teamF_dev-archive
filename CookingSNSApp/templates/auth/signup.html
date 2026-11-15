@@ -11,6 +11,7 @@
     <div class="auth-container">
     <h1 class="login-title">きょうのごはん</h1>
         <form action="/register" method="post">
+            <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
             <div class= "form-group">
                 <label for = "email"><b>メールアドレス</b></label>
                 <input name = "email" type ="email" id ="email" placeholder="メールアドレスを入力" required>
