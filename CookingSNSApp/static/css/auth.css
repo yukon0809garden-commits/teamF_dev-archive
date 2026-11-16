@@ -1,0 +1,56 @@
+form {
+    width: 285px;
+    max-width: 90%;
+    margin: 0 auto;
+}
+
+.form-group{
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.form-group input{
+    height: 45px;
+    background-color: rgba(247, 244, 235, 0.5);
+    border: none;
+    border-radius: 15px;
+    box-sizing: border-box;
+}
+
+form button{
+    background-color: var(--accent-color);
+    color: var(--bg-color);
+    border: none;
+    border-radius: 15px;
+
+    width: 65%;
+    height: 45px;
+    margin-top: 30px;
+}
+
+.auth-container{
+    text-align: center;
+    color: var(--bg-color);
+    background-color: #7D9678;
+    width: 90%;
+    max-width:400px;
+    min-height: 600px;
+    border-radius: 15px;
+    margin: 0 auto;
+    padding-top: 60px;
+}
+
+.signup-link,
+.login-link{
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--color-background);
+    text-decoration: none;
+}
+
+body {
+    background-color: var(--primary-color);
+    margin: 0;
+}
