@@ -21,7 +21,8 @@
 </header>
 
 <!--投稿フォーム-->
-<form id="post-form" class="post-form" action="#" method="post" enctype="multipart/form-data">
+<form id="post-form" class="post-form" action="{{ url_for('create_post') }}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <!--写真を追加する-->
     <label class="form-label">料理の写真を追加する</label>

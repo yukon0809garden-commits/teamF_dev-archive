@@ -246,6 +246,27 @@ def posts_view():
         return redirect(url_for('login_view'))
     return render_template('post/posts.html')
 
+# 新規投稿[担当：タヌキ]
+@app.route('/meals/new', methods=['GET'])
+def new_post_view():
+    if session.get('user_id') is None:
+        return redirect(url_for('login_view'))
+    return render_template('post/new_post.html')
+    
+
+@app.route('/api/meals', methods=['POST'])
+def create_post():
+    user_id = session.get('user_id')
+    if user_id is None:
+        return redirect(url_for('login_view'))
+    title = request.form.get('title', '').strip()
+    content = request.form.get('comment', '').strip()
+    if not title:
+        flash('料理名が入力されていません', 'error')
+        return redirect(url_for('new_post_view'))
+    Post.create(user_id, title, content)
+    flash('投稿しました', 'success')
+    return redirect(url_for('posts_view'))
 # [担当：湯コン]
 # =======================================================================================================
 
