@@ -12,8 +12,8 @@ EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
-RESET_HOUR = 3  
-# リセット時刻（チームで確定後に変更）
+DISPLAY_HOURS = 24 
+# 投稿の表示時間（２４時間のみ）
 app=Flask(__name__)
     # Flaskアプリを作成
 app.secret_key=os.getenv('SECRET_KEY')
@@ -168,7 +168,6 @@ def logout():
     # 専用の画面は作らず、ボタンから実行する
 # models.pyの# 投稿関係
 
-
 # 投稿削除処理
 @app.route('/api/meals/<int:post_id>', methods=['DELETE']) # 【変更】API用のURLに変更し、DELETEメソッドを使用
 def api_delete_post(post_id):                              # 【変更】手本(delete_post)との関数名重複を防ぐため変更
@@ -224,13 +223,11 @@ def api_get_posts():                                     # 【変更】手本(po
         # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
         return jsonify({'error': 'ログインが必要です'}), 401
 
-    # --- 【新規追加】朝3時の区切り計算 ---
+    # --- 【変更】投稿から24時間以内の計算 ---
     now = datetime.now()                                # 現在日時を取得
-    target_time = now.replace(hour=RESET_HOUR, minute=0, second=0, microsecond=0) # 今日の「朝3時00分」を作成
-    if now < target_time:                               # 深夜（0時〜2時59分）なら
-        target_time = target_time - timedelta(days=1)   # 基準を「昨日の朝3時」に1日戻す
+    target_time = now - timedelta(hours=DISPLAY_HOURS)  # 基準を「現在時刻の24時間前」に設定
 
-    # 【変更】get_all()ではなく、計算した朝3時以降の投稿だけを取得する get_since() を呼ぶ
+    # 【変更】get_all()ではなく、計算した24時間前以降の投稿だけを取得する get_since() を呼ぶ
     posts = Post.get_since(target_time)
 
     for post in posts:
