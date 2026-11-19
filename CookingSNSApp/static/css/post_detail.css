@@ -45,7 +45,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 20px;
 }
 
 /*投稿者のアイコン*/
@@ -76,14 +76,117 @@
 /*料理名*/
 .detail-meal-title {
     font-size: 22px;
-    margin: 16px 0 8px;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
     color: var(--text-color);
 }
 
 /*投稿者コメント*/
 .detail-comment {
     font-size: 16px;
-    margin: 0;
+    margin-top: 15px;
     color: var(--text-color);
     line-height: 1.8;
+}
+
+/*料理名と編集ボタン・削除ボタンの位置*/
+.detail-title-row{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 16px 0 8px;
+}
+
+
+.owner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.edit-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0px 16px;
+    background: var(--accent-color);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 999px;
+    text-decoration: none;
+    line-height: 1.5;
+}
+
+.delete-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-sub);
+}
+
+.delete-btn svg{
+    display: block;
+    width: 30px;
+    height: 30px;
+}
+
+.delete-btn:hover {
+    color: #b31b1b; /*載せたらボタンが赤くなる*/
+}
+
+.reaction-list{
+    list-style: none; /*「・」を消す*/
+    margin: 16px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reaction-btn--row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 6px 8px;
+    text-align: left;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1;
+}
+
+.reaction-btn--row:hover{
+    transform: none;
+    background-color: color-mix(in srgb, var(--reaction-color) 10%, transparent);
+    border-radius: 8px;
+}
+
+.reaction-btn--row svg{
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.reaction-btn--row .reaction-label{
+    display: block;
+    line-height: 1;
+}
+
+.reaction-list .reaction-btn:hover{
+    transform: none;
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--reaction-color) 10%, transparent);
+    border-radius: 8px;
 }
