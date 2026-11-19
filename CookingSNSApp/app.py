@@ -293,24 +293,21 @@ def create_post():
 # =======================================================================================================
 
 
-# コメント
-    # URL・メソッド：チームで確認
-    # コメントの取得・投稿方法：チームで確認
-# （リアクション:採用未定）
-@app.route('/api/meals/<int:posts_id>/comments', methods=['POST'])
+# リアクション追加処理（担当：湯コン）
+@app.route('/api/meals/<int:posts_id>/reactions', methods=['POST'])  # 【変更①】URLをコメント用からリアクション追加API用に変更
 def create_reaction(posts_id):
-    user_id = session.get('user_id')
+    user_id = session.get('user_id')                                  # 【変更②】セッションからログイン中のユーザーIDを取得
     if user_id is None:
-        return redirect(url_for('login_view'))
-    content = request.form.get('content', '').strip()
-    if content == '':
-        flash('リアクションが選択されていません', 'error')
-        return redirect(url_for('post_detail_view', posts_id=posts_id))
-    Reaction.create(user_id, posts_id, stamp_id)
+        return jsonify({'error': 'ログインが必要です'}), 401          # 【変更③】未ログイン時は画面移動(redirect)せず、APIとして401エラーをJSONで返す
 
-    flash('リアクションしました', 'success')
-    return redirect(url_for('post_detail_view', posts_id=posts_id))
+    data = request.get_json(silent=True) or {}                        # 【変更④】送られてきたJSONデータを取り出す（空や形式違いでもエラーにせず{}にする）
+    stamp_id = data.get('stamp_id')                                   # 【変更⑤】JSONの中から押されたスタンプのIDを取り出す
+    if isinstance(stamp_id, bool) or not isinstance(stamp_id, int) or stamp_id <= 0:
+        return jsonify({'error': 'stamp_idが不正です'}), 400          # 【変更⑥】stamp_idが1以上の整数（真偽値boolは除く）でなければ、400(入力エラー)をJSONで返す
 
+    Reaction.create(user_id, posts_id, stamp_id)                      # 【変更⑦】未定義だったstamp_idを渡し、models.pyのReaction.createでDBへ保存する
+
+    return jsonify({'message': 'リアクションしました'}), 201          # 【変更⑧】flash・redirectをやめ、作成成功(201)をJSONで返す
 # エラー処理
     # エラーが起きた場合の画面表示や応答を扱う
     # 対応するエラーの種類・表示内容はチームで確認
