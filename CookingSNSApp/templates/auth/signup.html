@@ -10,6 +10,9 @@
 <body>
     <div class="auth-container">
     <h1 class="login-title">きょうのごはん</h1>
+    {% for message in get_flashed_messages() %}
+        <p role="alert">{{ message }}</p>
+    {% endfor %}
         <form action="/register" method="post">
             <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
             <div class= "form-group">
@@ -21,8 +24,16 @@
                 <input name = "password" type ="password" id = "password" placeholder="パスワードを入力" required>
             </div>
             <div class="form-group">
+                <label for="password_confirmation"><b>パスワード（確認用）</b></label>
+                <input name="password_confirmation"
+                    type="password"
+                    id="password_confirmation"
+                    placeholder="もう一度パスワードを入力"
+                    required>
+            </div>
+            <div class="form-group">
                 <label for ="nickname"><b>ニックネーム</b></label>
-                <input name="nickname" type="text" id ="nickname" placeholder="ニックネームを入力" required>
+                <input name="name" type="text" id ="nickname" placeholder="ニックネームを入力" required>
             </div>
             <button type ="submit">登録する</button>
             <a href="/login" class="login-link">アカウントをお持ちの方はこちら</a>

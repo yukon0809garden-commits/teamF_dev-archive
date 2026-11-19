@@ -1,23 +1,12 @@
-DROP DATABASE IF EXISTS today_gohan;
-    -- もしすでに today-gohan というデータベースが存在していたら、中身ごと完全に削除
-DROP USER IF EXISTS 'user'@'%';
-    -- もしすでに 'user'@'%' というユーザーが存在していたら削除する
-    -- '@'：区切り文字
-    -- '%'（パーセント）：接続元の場所（ホスト）% はワイルドカード、「自分のパソコンからでも、インターネット経由の他のサーバーからでも、どこからでも接続可」という設定
-CREATE USER 'user'@'%' IDENTIFIED BY 'user';
-    -- IDENTIFIED BY 'user'：ログイン時に必要なパスワード（今回は user）
-CREATE DATABASE IF NOT EXISTS today_gohan
+-- DB接続用ユーザーの作成・権限設定はDocker Compose側で行う。
+
+-- データベースが存在しない場合だけ作成する。
+CREATE DATABASE IF NOT EXISTS cooking_sns
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
-    -- utf8mb4：MySQLで日本語（漢字・ひらがな）や絵文字、特殊な記号を文字化けさせずにすべて保存できる、現在最も推奨されている文字コード
-    -- COLLATE：ソートルール。utf8mb4_unicode_ciのciは、大文字小文字を区別しない。
 
-GRANT ALL PRIVILEGES ON today_gohan.* TO 'user'@'%';
-
-FLUSH PRIVILEGES;
-    -- これまでに設定したユーザーの権限（GRANT文などの内容）を、今すぐMySQLに反映させて有効化
-USE today_gohan;
-
+-- 以下のテーブルを作成するデータベースを選択する。
+USE cooking_sns;
 CREATE TABLE
     users (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -48,7 +37,7 @@ CREATE TABLE
     stamp (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         content VARCHAR(255),
-        PRIMARY KEY (id),
+        PRIMARY KEY (id)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE
@@ -64,7 +53,7 @@ CREATE TABLE
         KEY idx_reaction_posts_id (posts_id),
         CONSTRAINT fk_reaction_user FOREIGN KEY (user_id) REFERENCES users (id),
         CONSTRAINT fk_reaction_posts FOREIGN KEY (posts_id) REFERENCES posts (id),
-        CONSTRAINT fk_reaction_stamp FOREIGN KEY (stamp_id) REFERENCES STAMP (id)
+        CONSTRAINT fk_reaction_stamp FOREIGN KEY (stamp_id) REFERENCES stamp (id)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
     -- InnoDB：このテーブルのデータ管理システム（ストレージエンジン）には InnoDB を使う

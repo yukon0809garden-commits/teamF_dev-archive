@@ -22,7 +22,7 @@ class User:
         # コネクションプールからコネクションを借りる
         try:
             with conn.cursor() as cur:
-                sql="INSERT INTO users(name,email,password) VALUES(%s,%s,%s);"
+                sql="INSERT INTO users(user_name,email,password) VALUES(%s,%s,%s);"
                 # ユーザーテーブルに名前、メール、パスワードを追加するSQL文
                 cur.execute(sql,(name,email,password))
                 # SQL文の実行
