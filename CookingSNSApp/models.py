@@ -138,6 +138,21 @@ class Post:
         finally:
             db_pool.release(conn)
 
+    @classmethod
+    def create(cls, user_id, title, content, picture=None):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = "INSERT INTO posts (user_id, meal_name, content, picture) VALUES (%s, %s, %s, %s);"
+                cur.execute(sql, (user_id, title, content, picture ))
+                conn.commit()
+                return cur.lastrowid
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
 
 # リアクション関係[担当：タヌキ]
 class Reaction:
