@@ -304,9 +304,9 @@ def create_reaction(posts_id):
     stamp_id = data.get('stamp_id')                                   # 【変更⑤】JSONの中から押されたスタンプのIDを取り出す
     if isinstance(stamp_id, bool) or not isinstance(stamp_id, int) or stamp_id <= 0:
         return jsonify({'error': 'stamp_idが不正です'}), 400          # 【変更⑥】stamp_idが1以上の整数（真偽値boolは除く）でなければ、400(入力エラー)をJSONで返す
-    post = Post.find_by_id(posts_id)
+    post = Post.find_by_id(posts_id)　　　　　　　　　　　　　　　　　　　# 【変更⑨】投稿を取得する（存在しない・削除済みならNone）
     if post is None:
-        return jsonify({'error': '投稿が見つかりません'}), 404
+        return jsonify({'error': '投稿が見つかりません'}), 404　　　　　# 【変更⑩】投稿が存在しない・削除済みなら404をJSONで返す
 
     Reaction.create(user_id, posts_id, stamp_id)                      # 【変更⑦】未定義だったstamp_idを渡し、models.pyのReaction.createでDBへ保存する
 
