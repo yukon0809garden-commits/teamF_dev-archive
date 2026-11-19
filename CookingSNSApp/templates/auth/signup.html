@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新規登録｜きょうのごはん</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/color.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+    <h1 class="login-title">きょうのごはん</h1>
+        <form action="/register" method="post">
+            <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+            <div class= "form-group">
+                <label for = "email"><b>メールアドレス</b></label>
+                <input name = "email" type ="email" id ="email" placeholder="メールアドレスを入力" required>
+            </div>
+            <div class="form-group">
+                <label for ="password"><b>パスワード</b></label>
+                <input name = "password" type ="password" id = "password" placeholder="パスワードを入力" required>
+            </div>
+            <div class="form-group">
+                <label for ="nickname"><b>ニックネーム</b></label>
+                <input name="nickname" type="text" id ="nickname" placeholder="ニックネームを入力" required>
+            </div>
+            <button type ="submit">登録する</button>
+            <a href="/login" class="login-link">アカウントをお持ちの方はこちら</a>
+        </form>
+     </div>
+</body>
+</html>

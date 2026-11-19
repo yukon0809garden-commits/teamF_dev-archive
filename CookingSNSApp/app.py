@@ -1,17 +1,19 @@
 # 共通設定
-from flask import Flask,request,redirect,render_template,session,flash,abort,url_for
+from flask import Flask,request,jsonify,redirect,render_template,session,flash,abort,url_for
 from flask_wtf.csrf import CSRFProtect
-from datetime import timedelta
+from datetime import timedelta,datetime
 import hashlib
 import uuid
 import re  
 import os
-from models import User#,Post,Reaction（モデル実装後に読み込みを有効にします）
+from models import User,Post,Reaction
     # 必要なライブラリをまとめる
 EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
+DISPLAY_HOURS = 24 
+# 投稿の表示時間（２４時間のみ）
 app=Flask(__name__)
     # Flaskアプリを作成
 app.secret_key=os.getenv('SECRET_KEY')
@@ -166,12 +168,6 @@ def logout():
     # 専用の画面は作らず、ボタンから実行する
 # models.pyの# 投稿関係
 
-from flask import jsonify
-from datetime import datetime
-from models import Post
-
-RESET_HOUR = 3  # リセット時刻（チームで確定後に変更）
-
 # 投稿削除処理
 @app.route('/api/meals/<int:post_id>', methods=['DELETE']) # 【変更】API用のURLに変更し、DELETEメソッドを使用
 def api_delete_post(post_id):                              # 【変更】手本(delete_post)との関数名重複を防ぐため変更
@@ -227,13 +223,11 @@ def api_get_posts():                                     # 【変更】手本(po
         # 【変更】画面移動(redirect)ではなく、未ログインのため401エラーとJSONを返す
         return jsonify({'error': 'ログインが必要です'}), 401
 
-    # --- 【新規追加】朝3時の区切り計算 ---
+    # --- 【変更】投稿から24時間以内の計算 ---
     now = datetime.now()                                # 現在日時を取得
-    target_time = now.replace(hour=RESET_HOUR, minute=0, second=0, microsecond=0) # 今日の「朝3時00分」を作成
-    if now < target_time:                               # 深夜（0時〜2時59分）なら
-        target_time = target_time - timedelta(days=1)   # 基準を「昨日の朝3時」に1日戻す
+    target_time = now - timedelta(hours=DISPLAY_HOURS)  # 基準を「現在時刻の24時間前」に設定
 
-    # 【変更】get_all()ではなく、計算した朝3時以降の投稿だけを取得する get_since() を呼ぶ
+    # 【変更】get_all()ではなく、計算した24時間前以降の投稿だけを取得する get_since() を呼ぶ
     posts = Post.get_since(target_time)
 
     for post in posts:
@@ -257,9 +251,34 @@ def posts_view():
     # URL・メソッド：チームで確認
     # コメントの取得・投稿方法：チームで確認
 # （リアクション:採用未定）
+@app.route('/api/meals/<int:posts_id>/comments', methods=['POST'])
+def create_reaction(posts_id):
+    user_id = session.get('user_id')
+    if user_id is None:
+        return redirect(url_for('login_view'))
+    content = request.form.get('content', '').strip()
+    if content == '':
+        flash('リアクションが選択されていません', 'error')
+        return redirect(url_for('post_detail_view', posts_id=posts_id))
+    Reaction.create(user_id, posts_id, stamp_id)
+
+    flash('リアクションしました', 'success')
+    return redirect(url_for('post_detail_view', posts_id=posts_id))
+
 # エラー処理
     # エラーが起きた場合の画面表示や応答を扱う
     # 対応するエラーの種類・表示内容はチームで確認
+@app.errorhandler(400)
+def bad_request(error):
+    return render_template('error/400.html'), 400
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template('error/404.html'), 404
+
+@app.errorhandler(500)
+def internal_server_error(error):
+    return render_template('error/500.html'), 500
 # models.pyの# コメント関係
 # models.pyの# 共通DB接続
 # DB.py
