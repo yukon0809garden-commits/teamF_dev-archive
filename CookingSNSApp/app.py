@@ -2,6 +2,7 @@
 from flask import Flask,request,jsonify,redirect,render_template,session,flash,abort,url_for
 from flask_wtf.csrf import CSRFProtect
 from datetime import timedelta,datetime
+from pathlib import Path
 import hashlib
 import uuid
 import re  
@@ -258,12 +259,36 @@ def create_post():
         return redirect(url_for('login_view'))
     title = request.form.get('title', '').strip()
     content = request.form.get('comment', '').strip()
+    image_file = request.files.get('image')
     if not title:
         flash('料理名が入力されていません', 'error')
         return redirect(url_for('new_post_view'))
-    Post.create(user_id, title, content)
+    picture = None
+    if image_file is not None and image_file.filename:
+        extension = Path(image_file.filename).suffix.lower()
+        if extension not in {'.jpg', '.jpeg', '.png', '.gif'}:
+            flash('画像ファイルの形式が正しくありません', 'error')
+            return redirect(url_for('new_post_view'))
+
+        filename = f'{uuid.uuid4()}{extension}'
+        upload_dir = Path(app.static_folder) / 'uploads'
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        file_path = upload_dir / filename
+
+        try:
+            image_file.save(file_path)
+            picture = f'uploads/{filename}'
+            Post.create(user_id, title, content, picture=picture)
+        except Exception:
+            file_path.unlink(missing_ok=True)
+            raise
+    else:
+        Post.create(user_id, title, content, picture=None)
     flash('投稿しました', 'success')
     return redirect(url_for('posts_view'))
+
+
+
 # [担当：湯コン]
 # =======================================================================================================
 
