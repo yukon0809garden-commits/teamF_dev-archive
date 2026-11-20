@@ -4,81 +4,106 @@
 
 <!--共通のCSSを読み込む-->
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/posts.css')}}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/reactions.css')}}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/posts.css')}}">
 {% endblock %}
 
 {% block content %}
+{% from "post/_icons.html" import icon %}
 <header class="page-header">
     <h1 class="page-title">ホーム</h1>
 </header>
 
 {# 開発用の仮データ #}
+<!--投稿詳細に置いてた仮データ-->
 {% set posts = posts or [
-    {"id":1, "user_id":1, "meal_name": "鶏肉の野菜炒め", "picture": "sample2.jpg"},
-    {"id":2, "user_id":2, "meal_name": "生姜焼き",       "picture": "sample1.jpg"},
-    {"id":3, "user_id":2, "meal_name": "カレーライス",   "picture": "sample3.jpg"}
+    {"id": 1, "user_id": 1, "user_name": "あなた", "time_text": "1時間前",
+     "meal_name": "鶏肉の野菜炒め", "picture": "sample2.jpg",
+     "content": "今日は疲れてたから、冷蔵庫にあるものでささっと作ったよ。あとは作り置き！ 野菜は全部使い切れたので満足です。",
+     "my_reaction": none, "received": [2, 1, 5]},
+    {"id": 2, "user_id": 2, "user_name": "みお", "time_text": "2時間前",
+     "meal_name": "生姜焼き", "picture": "sample1.jpg",
+     "content": "割とうまくできた！上出来！",
+     "my_reaction": 3, "received": []},
+    {"id": 3, "user_id": 2, "user_name": "みお", "time_text": "3時間前",
+     "meal_name": "カレーライス", "picture": "sample3.jpg",
+     "content": "",
+     "my_reaction": none, "received": []}
 ] %}
-{% set reaction_types = reaction_types or [
-    {"key":"like", "label": "いいね！"},
-    {"key":"award", "label": "えらい！"},
-    {"key":"yummy", "label": "おいしそう！"},
-    {"key":"memo", "label": "まねしたい！"},
-    {"key":"idea", "label": "ナイスアイデア！"}
+{% set reaction_types = [
+    {"id": 1, "key": "like",  "label": "いいね！"},
+    {"id": 2, "key": "award", "label": "えらい！"},
+    {"id": 3, "key": "yummy", "label": "おいしそう！"},
+    {"id": 4, "key": "memo",  "label": "まねしたい！"},
+    {"id": 5, "key": "idea",  "label": "ナイスアイデア！"}
 ] %}
-<!--開発用:ログイン中のユーザーIDは１(id1の投稿が自分の投稿)-->
-{% set current_user_id = session.get('user_id')or 1 %}
+{% set current_user_id = session.get('user_id') or 1 %}
 {# ============================================================ #}
+<!--投稿カードをまとめる箱に、JavaScriptなどから使えるようCSRFトークンを持たせる。-->
+<div class="card-container" data-csrf="{{ csrf_token() }}">
+    <!--ログインユーザーの投稿かどうかを判断する-->
+    {% for post in posts %} 
+    {% set is_mine = (post.user_id == current_user_id) %}
 
-<div class="card-container">
-    {% for post in posts %}
     <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/' ~ post.picture) }}" alt="料理の写真">
+        {% if post.picture %}
+        {% set img_path = post.picture if post.picture.startswith('uploads/') else 'images/' ~ post.picture %}
+        <img src="{{ url_for('static', filename=img_path) }}" alt="料理の写真">
+        {% endif %}
 
         <div class="card-body">
+
+            {# 投稿者：丸アイコン（名前の頭文字）・名前・投稿時間 #}
+            <div class="card-user">
+                <!--投稿者の名前の最初の1文字を丸アイコンに表示する処理-->
+                <div class="user-icon">{{ (post.user_name or '?')[:1] }}</div>
+                <div class="user-info">
+                    <span class="user-name">{{ post.user_name }}</span>
+                    <span class="post-time">{{ post.time_text or post.created_at }}</span>
+                </div>
+            </div>
+
             <h3 class="meal-title">{{ post.meal_name }}</h3>
 
+            {% if post.content %}
+            <!--投稿文が長いとき省略表示して、「もっと見る」ボタンで全文表示-->
+            <p class="meal-text" data-collapsible>{{ post.content }}</p>
+            <button type="button" class="more-btn" hidden>もっと見る</button>
+            {% endif %}
+
             <div class="card-footer">
-                <!--自分以外の投稿にだけリアクションを表示-->
-                {% if post.user_id != current_user_id %}
+                {% if is_mine %}
+                <div class="received">
+                <!--自分の投稿に、受け取ったリアクションを表示-->
+
                 <div class="reactions" data-post-id="{{ post.id }}">
                     {% for r in reaction_types %}
-                    <button type="button" class="reaction-btn" data-type="{{ r.key }}" aria-label="{{ r.label }}">
+                    {% if r.id in (post.receive or []) %}
+                    <span class="receive-icon" data-type="{{ r.key }}" title="{{ r.label }}">{{ icon(r.key, 20) }}</span>
+                    {% endif %}
+                    {% endfor %}
+                </div>
 
-                        {% if r.key == 'like' %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
-                            <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
-                        </svg>
+                <div class="owner-actions">
+                    <a href="#" class="edit-btn">編集</a>
+                    <button type="button" class="delete-btn" data-post-id="{{ post.id }}" aria-label="削除">
+                        {{ icon('trash' , 20 )}}
+                    </button>
+                </div>
 
-                        {% elif r.key == 'award' %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy">
-                            <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/>
-                            <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>
-                        </svg>
-
-                        {% elif r.key == 'yummy' %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils">
-                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
-                        </svg>
-
-                        {% elif r.key == 'memo' %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sticky-note-plus">
-                            <path d="M15 3v5a1 1 0 0 0 1 1h5"/><path d="M18 15v6"/><path d="M21 12.356V9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.355"/><path d="M21 18h-6"/>
-                        </svg>
-
-                        {% elif r.key == 'idea' %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb">
-                            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
-                        </svg>
-                        {% endif %}
-
+                {% else %}
+                <div class="reactions" data-post-id="{{ post.id }}">
+                    {% for r in reaction_types %}
+                    <button type="button"
+                            class="reaction-btn {% if post.my_reaction == r.id %}is-active{% endif %}"
+                            data-type="{{ r.key }}"
+                            data-stamp-id="{{ r.id }}"
+                            aria-label="{{ r.label }}">
+                        {{ icon(r.key, 20) }}
                     </button>
                     {% endfor %}
                 </div>
                 {% endif %}
-
-                {# 開発中は詳細画面の開発用URLに飛ばす #}
-                <a href="/dev/post/detail?id={{ post.id }}" class="detail-link">詳細を見る</a>
             </div>
         </div>
     </div>
@@ -88,8 +113,7 @@
 </div>
 {% endblock %}
 
-
-<!--リアクションボタンの動きつける-->
 {% block page_js %}
-<script src="{{ url_for('static', filename='js/reactions.js')}}"></script>
+<script src="{{ url_for('static', filename='js/reaction.js') }}"></script>
+<script src="{{ url_for('static', filename='js/card.js') }}"></script>
 {% endblock %}
