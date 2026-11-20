@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    aspect-ratio: 18 /10 ;
+    aspect-ratio: 16 /10 ;
     background: var(--card-bg);
     border-radius: 12px;
     overflow: hidden;

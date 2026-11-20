@@ -2,8 +2,10 @@
 
 {% block title %}ホーム{% endblock %}
 
+<!--共通のCSSを読み込む-->
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/posts.css')}}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/reactions.css')}}">
 {% endblock %}
 
 {% block content %}
@@ -11,50 +13,83 @@
     <h1 class="page-title">ホーム</h1>
 </header>
 
+{# 開発用の仮データ #}
+{% set posts = posts or [
+    {"id":1, "user_id":1, "meal_name": "鶏肉の野菜炒め", "picture": "sample2.jpg"},
+    {"id":2, "user_id":2, "meal_name": "生姜焼き",       "picture": "sample1.jpg"},
+    {"id":3, "user_id":2, "meal_name": "カレーライス",   "picture": "sample3.jpg"}
+] %}
+{% set reaction_types = reaction_types or [
+    {"key":"like", "label": "いいね！"},
+    {"key":"award", "label": "えらい！"},
+    {"key":"yummy", "label": "おいしそう！"},
+    {"key":"memo", "label": "まねしたい！"},
+    {"key":"idea", "label": "ナイスアイデア！"}
+] %}
+<!--開発用:ログイン中のユーザーIDは１(id1の投稿が自分の投稿)-->
+{% set current_user_id = session.get('user_id')or 1 %}
+{# ============================================================ #}
+
 <div class="card-container">
-    <!--料理カード1-->
+    {% for post in posts %}
     <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample2.jpg') }}" alt="料理の写真">
+        <img src="{{ url_for('static', filename='images/' ~ post.picture) }}" alt="料理の写真">
 
         <div class="card-body">
-            <h3 class="meal-title">鶏肉の野菜炒め</h3>
-            <!--<p class="meal-text">残り物で作った！</p>-->
+            <h3 class="meal-title">{{ post.meal_name }}</h3>
 
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
+            <div class="card-footer">
+                <!--自分以外の投稿にだけリアクションを表示-->
+                {% if post.user_id != current_user_id %}
+                <div class="reactions" data-post-id="{{ post.id }}">
+                    {% for r in reaction_types %}
+                    <button type="button" class="reaction-btn" data-type="{{ r.key }}" aria-label="{{ r.label }}">
 
+                        {% if r.key == 'like' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
+                            <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
+                        </svg>
+
+                        {% elif r.key == 'award' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy">
+                            <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/>
+                            <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>
+                        </svg>
+
+                        {% elif r.key == 'yummy' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils">
+                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                        </svg>
+
+                        {% elif r.key == 'memo' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sticky-note-plus">
+                            <path d="M15 3v5a1 1 0 0 0 1 1h5"/><path d="M18 15v6"/><path d="M21 12.356V9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.355"/><path d="M21 18h-6"/>
+                        </svg>
+
+                        {% elif r.key == 'idea' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb">
+                            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+                        </svg>
+                        {% endif %}
+
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {# 開発中は詳細画面の開発用URLに飛ばす #}
+                <a href="/dev/post/detail?id={{ post.id }}" class="detail-link">詳細を見る</a>
+            </div>
         </div>
     </div>
-
-      <!--料理カード2-->
-    <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample1.jpg') }}" alt="料理の写真">
-
-        <div class="card-body">
-            <h3 class="meal-title">生姜焼き</h3>
-            <!--<p class="meal-text">割とうまくできた！上出来！</p>-->
-
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
-
-        </div>
-    </div>
-
-          <!--料理カード3-->
-    <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample3.jpg') }}" alt="料理の写真">
-
-        <div class="card-body">
-            <h3 class="meal-title">カレーライス</h3>
-            <!--<p class="meal-text"></p>-->
-
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
-
-        </div>
-    </div>
+    {% else %}
+    <p class="empty-message">まだ投稿がありません</p>
+    {% endfor %}
 </div>
+{% endblock %}
+
+
+<!--リアクションボタンの動きつける-->
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/reactions.js')}}"></script>
 {% endblock %}
