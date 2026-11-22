@@ -50,60 +50,47 @@
         {% set img_path = post.picture if post.picture.startswith('uploads/') else 'images/' ~ post.picture %}
         <img src="{{ url_for('static', filename=img_path) }}" alt="料理の写真">
         {% endif %}
-
         <div class="card-body">
-
-            {# 投稿者：丸アイコン（名前の頭文字）・名前・投稿時間 #}
             <div class="card-user">
-                <!--投稿者の名前の最初の1文字を丸アイコンに表示する処理-->
                 <div class="user-icon">{{ (post.user_name or '?')[:1] }}</div>
                 <div class="user-info">
                     <span class="user-name">{{ post.user_name }}</span>
                     <span class="post-time">{{ post.time_text or post.created_at }}</span>
                 </div>
-            </div>
-
-            <h3 class="meal-title">{{ post.meal_name }}</h3>
-
-            {% if post.content %}
-            <!--投稿文が長いとき省略表示して、「もっと見る」ボタンで全文表示-->
-            <p class="meal-text" data-collapsible>{{ post.content }}</p>
-            <button type="button" class="more-btn" hidden>もっと見る</button>
-            {% endif %}
-
-            <div class="card-footer">
                 {% if is_mine %}
-                <div class="received">
-                <!--自分の投稿に、受け取ったリアクションを表示-->
-
-                <div class="reactions" data-post-id="{{ post.id }}">
-                    {% for r in reaction_types %}
-                    {% if r.id in (post.receive or []) %}
-                    <span class="receive-icon" data-type="{{ r.key }}" title="{{ r.label }}">{{ icon(r.key, 20) }}</span>
-                    {% endif %}
-                    {% endfor %}
-                </div>
-
                 <div class="owner-actions">
                     <a href="#" class="edit-btn">編集</a>
                     <button type="button" class="delete-btn" data-post-id="{{ post.id }}" aria-label="削除">
-                        {{ icon('trash' , 20 )}}
+                        {{ icon('trash', 20) }}
                     </button>
-                </div>
-
-                {% else %}
-                <div class="reactions" data-post-id="{{ post.id }}">
-                    {% for r in reaction_types %}
-                    <button type="button"
-                            class="reaction-btn {% if post.my_reaction == r.id %}is-active{% endif %}"
-                            data-type="{{ r.key }}"
-                            data-stamp-id="{{ r.id }}"
-                            aria-label="{{ r.label }}">
-                        {{ icon(r.key, 20) }}
-                    </button>
-                    {% endfor %}
                 </div>
                 {% endif %}
+            </div>
+
+            <h3 class="meal-title">{{ post.meal_name }}</h3>
+            
+            {% if post.content %}
+            <p class="meal-text" data-collapsible>{{ post.content }}</p>
+            <button type="button" class="more-btn" hidden>もっと見る</button>
+            {% endif %}
+            
+            <div class="card-footer">
+                <div class="reactions" data-post-id="{{ post.id }}">
+                    {% if is_mine %}
+                       {# ④ もらったリアクション：in で判定するので重複は自然に1つになる #}
+                       {% for r in reaction_types if r.id in (post.received or []) %}
+                       <span class="receive-icon" data-type="{{ r.key }}" title="{{ r.label }}">{{ icon(r.key, 20) }}</span>
+                       {% endfor %}
+                    {% else %}
+                       {# ⑤ 押せるボタン #}
+                       {% for r in reaction_types %}
+                       <button type="button" class="reaction-btn {% if post.my_reaction == r.id %}is-active{% endif %}"
+                               data-type="{{ r.key }}" data-stamp-id="{{ r.id }}" aria-label="{{ r.label }}">
+                         {{ icon(r.key, 20) }}
+                       </button>
+                       {% endfor %}
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
