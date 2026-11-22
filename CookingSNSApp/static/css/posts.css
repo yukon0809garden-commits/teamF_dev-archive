@@ -19,7 +19,8 @@
 .card-container {
     display: flex;
     flex-direction: column; /*縦に並べる*/
-    gap: 10px;
+    gap: 16px; 
+    padding-bottom: 16px; 
 }
 
 /*投稿カード*/
@@ -63,3 +64,95 @@
     margin-top: 10px;
     text-decoration: none;
 }
+
+.card-user { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    margin-bottom: 8px; }  /* ② */
+
+.user-icon {
+    width: 36px; 
+    height: 36px; 
+    flex-shrink: 0;
+    border-radius: 50%; 
+    background: var(--primary-color); 
+    color: #fff;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-weight: bold;
+}
+
+.user-info {
+    display: flex;
+    align-items: baseline;
+    gap: 8px; 
+}
+
+.post-time { 
+    font-size: 12px; 
+    opacity: .7; 
+}
+
+.owner-actions { 
+    margin-left: auto; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    flex-shrink: 0;
+}  /* ③ */
+
+.edit-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 14px;
+    background: var(--accent-color);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 999px;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.delete-btn { 
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none; 
+    border: none; 
+    cursor: pointer; 
+    color: var(--text-sub);
+}
+
+.delete-btn svg{
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+.delete-btn:hover{
+    color: #b31b1b;
+}
+
+.reactions { 
+    display: flex; 
+    gap: 8px; 
+}   /* ④⑤ */
+
+.reaction-btn { 
+    background: none;
+    border: none;
+    padding: 6px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+}
+
+.reaction-btn.is-active { 
+    background: rgba(0,0,0,.08); }
