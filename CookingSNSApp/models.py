@@ -70,13 +70,13 @@ class User:
         # コネクションを借りてくる
         try:
             with conn.cursor() as cur:
-                sql = "SELECT name FROM users WHERE id=%s;"
+                sql = "SELECT user_name FROM users WHERE id=%s;"
                 # ユーザーテーブルから指定したIDの名前を検索
                 cur.execute(sql,(user_id,))
                 # sql文の実行
                 user=cur.fetchone()
                 # 実行結取得取得してuserに代入
-            return user ['name'] if user else None
+            return user ['user_name'] if user else None
                 # もしユーザーが見つかれば名前を返す見つからなければNoneを返す
 
         except pymysql.Error as e:
@@ -100,6 +100,25 @@ class Post:
                 # 削除されておらず、基準日時以降に作成された投稿を取得
                 sql = "SELECT * FROM posts WHERE deleted_at IS NULL AND created_at >= %s ORDER BY created_at DESC;"
                 cur.execute(sql, (since,))
+                posts = cur.fetchall()
+            return posts
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
+    @classmethod
+    def get_by_user_id(cls, user_id):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                sql = """
+                    SELECT * FROM posts
+                    WHERE deleted_at IS NULL AND user_id = %s
+                    ORDER BY created_at DESC, id DESC;
+                """
+                cur.execute(sql, (user_id,))
                 posts = cur.fetchall()
             return posts
         except pymysql.Error as e:

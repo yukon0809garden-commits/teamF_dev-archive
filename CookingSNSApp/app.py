@@ -193,7 +193,7 @@ def api_delete_post(post_id):                              # 【変更】手本(
     return jsonify({'message': '削除しました'}), 200
 
 
-# 投稿詳細処理（閲覧用のため403チェックは不要）
+# 投稿詳細処理（24時間を過ぎた投稿は本人のみ閲覧可能）
 @app.route('/api/meals/<int:post_id>', methods=['GET']) # 【変更】API用のURLに変更（GETメソッド）
 def api_get_post(post_id):                              # 【変更】手本(post_detail_view)との関数名重複を防ぐため変更
 
@@ -207,6 +207,9 @@ def api_get_post(post_id):                              # 【変更】手本(pos
         # 【変更】HTMLエラー(abort)ではなく、404エラーとJSONを返す
         return jsonify({'error': '投稿が見つかりません'}), 404
 
+    target_time = datetime.now() - timedelta(hours=DISPLAY_HOURS)
+    if post['user_id'] != user_id and post['created_at'] < target_time:
+        return jsonify({'error': '投稿が見つかりません'}), 404
     post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
     post['user_name'] = User.get_name_by_id(post['user_id'])
     # ※【変更】コメント取得(Comment)は別APIで行うため除外
@@ -243,6 +246,28 @@ def posts_view():
     if session.get('user_id') is None:
         return redirect(url_for('login_view'))
     return render_template('post/posts.html')
+
+@app.route('/api/me/meals', methods=['GET'])
+def api_get_my_posts():
+    user_id = session.get('user_id')
+    if user_id is None:
+        return jsonify({'error': 'ログインが必要です'}), 401
+
+    posts = Post.get_by_user_id(user_id)
+    user_name = User.get_name_by_id(user_id)
+
+    for post in posts:
+        post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
+        post['user_name'] = user_name
+
+    return jsonify(posts), 200
+
+# @app.route('/mypage', methods=['GET'])
+# def mypage_view():
+#     if session.get('user_id') is None:
+#         return redirect(url_for('login_view'))
+
+#     return render_template('post/mypage.html')
 
 # 新規投稿[担当：タヌキ]
 @app.route('/meals/new', methods=['GET'])
