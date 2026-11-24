@@ -30,6 +30,8 @@
      "content": "",
      "my_reaction": none, "received": []}
 ] %}
+{# ============================================================ #}
+
 {% set reaction_types = [
     {"id": 1, "key": "like",  "label": "いいね！"},
     {"id": 2, "key": "award", "label": "えらい！"},
@@ -37,8 +39,8 @@
     {"id": 4, "key": "memo",  "label": "まねしたい！"},
     {"id": 5, "key": "idea",  "label": "ナイスアイデア！"}
 ] %}
-{% set current_user_id = session.get('user_id') or 1 %}
-{# ============================================================ #}
+{% set current_user_id = session.get('user_id') or 1 %} <!--or 1は最終消す-->
+
 <!--投稿カードをまとめる箱に、JavaScriptなどから使えるようCSRFトークンを持たせる。-->
 <div class="card-container" data-csrf="{{ csrf_token() }}">
     <!--ログインユーザーの投稿かどうかを判断する-->
