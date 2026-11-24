@@ -40,6 +40,10 @@ CREATE TABLE
         PRIMARY KEY (id)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
+INSERT INTO stamp (content) VALUES
+    ('/static/stamps/heart.png'); 
+    --- stamp（画像データ）の元データ保管
+
 CREATE TABLE
     reaction (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
