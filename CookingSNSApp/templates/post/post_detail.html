@@ -83,7 +83,7 @@
     <ul class="reaction-list" data-post-id="{{ post.id }}">
         {% for r in reaction_types %}
         <li>
-            <botton type="button"
+            <button type="button"
                     class="reaction-btn reaction-btn--row {% if post.my_reaction == r.key %} is-active{% endif %}"
                     data-type="{{ r.key }}">
 
@@ -100,7 +100,7 @@
                 {% endif %}
 
                 <span class="reaction-label">{{ r.label }}</span>
-            </botton>
+            </button>
         </li>
         {% endfor %}
     </ul>
@@ -109,5 +109,5 @@
 {% endblock %}
 
 {% block page_js %}
-<script src="{{ url_for('static', filename='js/reaction.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reactions.js') }}"></script>
 {% endblock %}
