@@ -16,12 +16,24 @@
     gap: 6px;
 }
 
-/*アイコンそれぞれ色を変える*/
-.reaction-btn[data-type="like"]{--reaction-color:#b31b1b;}
-.reaction-btn[data-type="award"]{--reaction-color:#f58220;}
-.reaction-btn[data-type="yummy"]{--reaction-color:#e1ad01;}
-.reaction-btn[data-type="memo"]{--reaction-color:#008000;}
-.reaction-btn[data-type="idea"]{--reaction-color:#0067c0;}
+/* 色の変数を、ボタンと「もらったアイコン」の両方に当てる */
+.reaction-btn[data-type="like"],  .receive-icon[data-type="like"]  {--reaction-color:#b31b1b;}
+.reaction-btn[data-type="award"], .receive-icon[data-type="award"] {--reaction-color:#f58220;}
+.reaction-btn[data-type="yummy"], .receive-icon[data-type="yummy"] {--reaction-color:#e1ad01;}
+.reaction-btn[data-type="memo"],  .receive-icon[data-type="memo"]  {--reaction-color:#008000;}
+.reaction-btn[data-type="idea"],  .receive-icon[data-type="idea"]  {--reaction-color:#0067c0;}
+
+/* もらったアイコン：色をつけて、塗りつぶす */
+.receive-icon{
+    color: var(--reaction-color);
+    line-height: 0;
+}
+
+.receive-icon svg{
+    width: 20px;
+    height: 20px;
+    fill: var(--reaction-color);
+}
 
 /*何もないときアイコンはうすめ*/
 .reaction-btn{
