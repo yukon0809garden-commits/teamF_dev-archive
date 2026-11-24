@@ -52,7 +52,8 @@
         {% endif %}
         <div class="card-body">
             <div class="card-user">
-                <div class="user-icon">{{ (post.user_name or '?')[:1] }}</div>
+                <!--
+                <div class="user-icon">{{ (post.user_name or '?')[:1] }}</div>-->
                 <div class="user-info">
                     <span class="user-name">{{ post.user_name }}</span>
                     <span class="post-time">{{ post.time_text or post.created_at }}</span>
