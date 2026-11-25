@@ -6,10 +6,20 @@ from pymysqlpool.pool import Pool
     # コネクションプーリング(CP)：データベースとの「接続（コネクション）」をあらかじめ複数作って貯めておき、必要なときに貸し借りする仕組み
     # CPがないと、毎回DBとの接続と切断を繰り返し、操作が重くなる。あらかじめ数を決めておき、コネクションを維持して軽量化を図る。
 
+class CheckedPool(Pool):
+    def get_conn(self):
+        conn = super().get_conn()
+        try:
+            conn.ping(reconnect=True)
+        except Exception:
+            self.release(conn)
+            raise
+        return conn
+
 class DB:
     @classmethod
     def init_db_pool(cls):
-        pool = Pool(
+        pool = CheckedPool(
             host=os.getenv('DB_HOST'),
             user=os.getenv('DB_USER'),
             password=os.getenv('DB_PASSWORD'),
