@@ -42,7 +42,7 @@ CREATE TABLE
 
 INSERT INTO stamp (content) VALUES
     ('/static/stamps/heart.png'); 
-    --- stamp（画像データ）の元データ保管
+    -- stamp（画像データ）の元データ保管
 
 CREATE TABLE
     reaction (
