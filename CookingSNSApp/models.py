@@ -172,25 +172,6 @@ class Post:
         finally:
             db_pool.release(conn)
 
-    @classmethod
-    def get_by_user_id(cls, user_id):
-        conn = db_pool.get_conn()
-        try:
-            with conn.cursor() as cur:
-                sql = """
-                    SELECT * FROM posts
-                    WHERE deleted_at IS NULL AND user_id = %s
-                    ORDER BY created_at DESC, id DESC;
-                """
-                cur.execute(sql, (user_id,))
-                posts = cur.fetchall()
-            return posts
-        except pymysql.Error as e:
-            print(f'エラーが発生しています：{e}')
-            abort(500)
-        finally:
-            db_pool.release(conn)
-
 
 # リアクション関係[担当：タヌキ]
 class Reaction:
