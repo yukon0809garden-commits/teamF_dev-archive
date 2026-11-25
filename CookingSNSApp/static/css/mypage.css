@@ -1,0 +1,23 @@
+.mypage-container{
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+.mypage-container h1 {
+    color: var(--primary-color);
+}
+
+.profile button {
+    background-color:var(--accent-color) ;
+    color :var(--bg-color) ;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    cursor: pointer;
+}
+
+.post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
