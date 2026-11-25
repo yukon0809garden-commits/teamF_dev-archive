@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}編集する{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/new_post.css')}}">
+{% endblock %}
+
+{% block content %}
+<!--ヘッダー-->
+<header class="edit-header">
+    <h1 class="header-title">編集する</h1>
+</header>
+<form method="post" enctype="multipart/form-data" class="post-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>料理名
+        <input type="text" name="meal_name" value="{{ post.meal_name }}" required>
+    </label>
+    <label>ひとこと
+        <textarea name="content" rows="4">{{ post.content or '' }}</textarea>
+    </label>
+    <label>写真を変更
+        <input type="file" name="picture" accept="image/*">
+    </label>
+    <button type="submit">保存</button>
+    <a href="{{ url_for('dev_posts' )}}">キャンセル</a>
+</form>
+{% endblock %}
