@@ -247,7 +247,6 @@ def posts_view():
     user_id = session.get('user_id')
     if session.get('user_id') is None:
         return redirect(url_for('login_view'))
-<<<<<<< HEAD
     return render_template('post/posts.html',posts=get_home_posts(user_id))
 
 #※261125追記 ホーム画面に表示する投稿を取得するための関数
@@ -266,17 +265,6 @@ def get_home_posts(user_id):
             (r['stamp_id'] for r in reactions if r['user_id'] == user_id), None
         )
     return posts
-=======
-
-    target_time = datetime.now() - timedelta(hours=DISPLAY_HOURS)
-    posts = Post.get_since(target_time)
-
-    for post in posts:
-        post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
-        post['user_name'] = User.get_name_by_id(post['user_id'])
-
-    return render_template('post/posts.html', posts=posts)
->>>>>>> origin/main
 
 @app.route('/api/me/meals', methods=['GET'])
 def api_get_my_posts():
@@ -299,19 +287,7 @@ def mypage_view():
      if session.get('user_id') is None:
          return redirect(url_for('login_view'))
 
-<<<<<<< HEAD
      return render_template('post/mypage.html')
-=======
-#     return render_template('post/mypage.html')
-@app.route('/mypage', methods=['GET'])
-def dev_mypage():
-    user_id = session.get('user_id')
-    if user_id is None:
-        return redirect(url_for('login_view'))
-
-    posts = Post.get_by_user_id(user_id)
-    return render_template('post/mypage.html', posts=posts)
->>>>>>> origin/main
 
 # 新規投稿[担当：タヌキ]
 @app.route('/meals/new', methods=['GET'])
