@@ -2,59 +2,108 @@
 
 {% block title %}ホーム{% endblock %}
 
+<!--共通のCSSを読み込む-->
 {% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/reactions.css')}}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/posts.css')}}">
 {% endblock %}
 
 {% block content %}
+{% from "post/_icons.html" import icon %}
 <header class="page-header">
     <h1 class="page-title">ホーム</h1>
 </header>
 
-<div class="card-container">
-    <!--料理カード1-->
+{# 開発用の仮データ #}
+<!--投稿詳細に置いてた仮データ-->
+{% set posts = posts or [
+    {"id": 1, "user_id": 1, "user_name": "あなた", "time_text": "1時間前",
+     "meal_name": "鶏肉の野菜炒め", "picture": "sample2.jpg",
+     "content": "今日は疲れてたから、冷蔵庫にあるものでささっと作ったよ。あとは作り置き！ 野菜は全部使い切れたので満足です。",
+     "my_reaction": none, "received": [2, 1, 5]},
+    {"id": 2, "user_id": 2, "user_name": "みお", "time_text": "2時間前",
+     "meal_name": "生姜焼き", "picture": "sample1.jpg",
+     "content": "割とうまくできた！上出来！",
+     "my_reaction": 3, "received": []},
+    {"id": 3, "user_id": 2, "user_name": "みお", "time_text": "3時間前",
+     "meal_name": "カレーライス", "picture": "sample3.jpg",
+     "content": "",
+     "my_reaction": none, "received": []}
+] %}
+{# ============================================================ #}
+
+{% set reaction_types = [
+    {"id": 1, "key": "like",  "label": "いいね！"},
+    {"id": 2, "key": "award", "label": "えらい！"},
+    {"id": 3, "key": "yummy", "label": "おいしそう！"},
+    {"id": 4, "key": "memo",  "label": "まねしたい！"},
+    {"id": 5, "key": "idea",  "label": "ナイスアイデア！"}
+] %}
+{% set current_user_id = session.get('user_id') or 1 %} <!--or 1は最終消す-->
+
+<!--投稿カードをまとめる箱に、JavaScriptなどから使えるようCSRFトークンを持たせる。-->
+<div class="card-container" data-csrf="{{ csrf_token() }}">
+    <!--ログインユーザーの投稿かどうかを判断する-->
+    {% for post in posts %} 
+    {% set is_mine = (post.user_id == current_user_id) %}
+
     <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample2.jpg') }}" alt="料理の写真">
-
+        {% if post.picture %}
+        {% set img_path = post.picture if post.picture.startswith('uploads/') else 'images/' ~ post.picture %}
+        <img src="{{ url_for('static', filename=img_path) }}" alt="料理の写真">
+        {% endif %}
         <div class="card-body">
-            <h3 class="meal-title">鶏肉の野菜炒め</h3>
-            <!--<p class="meal-text">残り物で作った！</p>-->
+            <div class="card-user">
+                <!--
+                <div class="user-icon">{{ (post.user_name or '?')[:1] }}</div>-->
+                <div class="user-info">
+                    <span class="user-name">{{ post.user_name }}</span>
+                    <span class="post-time">{{ post.time_text or post.created_at }}</span>
+                </div>
+                {% if is_mine %}
+                <div class="owner-actions">
+                    <a href="#" class="edit-btn">編集</a>
+                    <button type="button" class="delete-btn" data-post-id="{{ post.id }}" aria-label="削除">
+                        {{ icon('trash', 20) }}
+                    </button>
+                </div>
+                {% endif %}
+            </div>
 
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
-
+            <h3 class="meal-title">{{ post.meal_name }}</h3>
+            
+            {% if post.content %}
+            <p class="meal-text" data-collapsible>{{ post.content }}</p>
+            <button type="button" class="more-btn" hidden>もっと見る</button>
+            {% endif %}
+            
+            <div class="card-footer">
+                <div class="reactions" data-post-id="{{ post.id }}">
+                    {% if is_mine %}
+                       {# ④ もらったリアクション：in で判定するので重複は自然に1つになる #}
+                       {% for r in reaction_types if r.id in (post.received or []) %}
+                       <span class="receive-icon" data-type="{{ r.key }}" title="{{ r.label }}">{{ icon(r.key, 20) }}</span>
+                       {% endfor %}
+                    {% else %}
+                       {# ⑤ 押せるボタン #}
+                       {% for r in reaction_types %}
+                       <button type="button" class="reaction-btn {% if post.my_reaction == r.id %}is-active{% endif %}"
+                               data-type="{{ r.key }}" data-stamp-id="{{ r.id }}" aria-label="{{ r.label }}">
+                         {{ icon(r.key, 20) }}
+                       </button>
+                       {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
-
-      <!--料理カード2-->
-    <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample1.jpg') }}" alt="料理の写真">
-
-        <div class="card-body">
-            <h3 class="meal-title">生姜焼き</h3>
-            <!--<p class="meal-text">割とうまくできた！上出来！</p>-->
-
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
-
-        </div>
-    </div>
-
-          <!--料理カード3-->
-    <div class="meal-card">
-        <img src="{{ url_for('static', filename='images/sample3.jpg') }}" alt="料理の写真">
-
-        <div class="card-body">
-            <h3 class="meal-title">カレーライス</h3>
-            <!--<p class="meal-text"></p>-->
-
-            <a href="#" class="detail-link">詳細を見る</a>
-        
-            <!--リアクションを入れる-->
-
-        </div>
-    </div>
+    {% else %}
+    <p class="empty-message">まだ投稿がありません</p>
+    {% endfor %}
 </div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/reactions.js') }}"></script>
+<script src="{{ url_for('static', filename='js/card.js') }}"></script>
 {% endblock %}
