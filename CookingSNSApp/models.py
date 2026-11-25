@@ -172,6 +172,26 @@ class Post:
         finally:
             db_pool.release(conn)
 
+#（※追記）編集したデータを保存する処理
+    @classmethod
+    def update(cls, post_id, title, content, picture=None):
+        conn = db_pool.get_conn()
+        try:
+            with conn.cursor() as cur:
+                if picture is not None:
+                    #新しい写真が選ばれた場合のみ、更新をする
+                    sql = "UPDATE posts SET meal_name=%s, content=%s, picture=%s WHERE id=%s AND deleted_at IS NULL;"
+                    cur.execute(sql, (title, content, picture, post_id))
+                else:
+                    sql = "UPDATE posts SET meal_name=%s, content=%s WHERE id=%s AND deleted_at IS NULL;"
+                    cur.execute(sql, (title, content, post_id))
+                conn.commit()
+        except pymysql.Error as e:
+            print(f'エラーが発生しています：{e}')
+            abort(500)
+        finally:
+            db_pool.release(conn)
+
 
 # リアクション関係[担当：タヌキ]
 class Reaction:
