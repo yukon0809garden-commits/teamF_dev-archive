@@ -10,7 +10,7 @@
 {% block content %}
 <!--ヘッダー-->
 <header class="post-header">
-    <a href="/dev/posts" class="close-btn" aria-label="投稿をやめてホームへ戻る">
+    <a href="{{ url_for('posts_view') }}" class="close-btn" aria-label="投稿をやめてホームへ戻る">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon">
             <path d="M18 6 6 18"/>
             <path d="m6 6 12 12"/>
@@ -59,6 +59,17 @@
         preview.src = URL.createObjectURL(file);
         preview.hidden = false;
         placeholder.hidden =true;
+     });
+
+     //何かを入力している場合のみ作成をやめる時に確認する
+     const closeBtn = document.querySelector('.close-btn');
+     closeBtn.addEventListener('click', (e) => {
+        const hasInput = document.getElementById('title').value.trim() !==''
+                      || document.getElementById('comment').value.trim() !==''
+                      || document.getElementById('image-input').files.length > 0;
+        if (hasInput && !confirm('投稿作成をやめますか？\n入力した内容は消えます。')) {
+            e.preventDefault(); //キャンセルなら移動しない
+        }
      });
 </script>
 {% endblock %}
