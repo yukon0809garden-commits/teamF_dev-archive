@@ -62,7 +62,7 @@
                 </div>
                 {% if is_mine %}
                 <div class="owner-actions">
-                    <a href="#" class="edit-btn">編集</a>
+                    <a href="{{ url_for('edit_post', post_id=post.id) }}" class="edit-btn">編集</a>
                     <button type="button" class="delete-btn" data-post-id="{{ post.id }}" aria-label="削除">
                         {{ icon('trash', 20) }}
                     </button>
