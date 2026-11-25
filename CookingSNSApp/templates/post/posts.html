@@ -14,24 +14,6 @@
     <h1 class="page-title">ホーム</h1>
 </header>
 
-{# 開発用の仮データ #}
-<!--投稿詳細に置いてた仮データ-->
-{% set posts = posts or [
-    {"id": 1, "user_id": 1, "user_name": "あなた", "time_text": "1時間前",
-     "meal_name": "鶏肉の野菜炒め", "picture": "sample2.jpg",
-     "content": "今日は疲れてたから、冷蔵庫にあるものでささっと作ったよ。あとは作り置き！ 野菜は全部使い切れたので満足です。",
-     "my_reaction": none, "received": [2, 1, 5]},
-    {"id": 2, "user_id": 2, "user_name": "みお", "time_text": "2時間前",
-     "meal_name": "生姜焼き", "picture": "sample1.jpg",
-     "content": "割とうまくできた！上出来！",
-     "my_reaction": 3, "received": []},
-    {"id": 3, "user_id": 2, "user_name": "みお", "time_text": "3時間前",
-     "meal_name": "カレーライス", "picture": "sample3.jpg",
-     "content": "",
-     "my_reaction": none, "received": []}
-] %}
-{# ============================================================ #}
-
 {% set reaction_types = [
     {"id": 1, "key": "like",  "label": "いいね！"},
     {"id": 2, "key": "award", "label": "えらい！"},
