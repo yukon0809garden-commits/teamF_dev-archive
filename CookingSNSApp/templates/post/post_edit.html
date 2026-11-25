@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}編集する{% endblock %}
+{% block title %}投稿する{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/new_post.css')}}">
@@ -8,21 +8,55 @@
 
 {% block content %}
 <!--ヘッダー-->
-<header class="edit-header">
+<header class="post-header">
+    <a href="{{ url_for('dev_posts')}}" class="close-btn" aria-label="編集をやめてホームへ戻る">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+        </svg>
+    </a>
     <h1 class="header-title">編集する</h1>
+    <button type="submit" form="post-form" class="submit-btn">保存</button>
 </header>
-<form method="post" enctype="multipart/form-data" class="post-form">
+
+<!--投稿フォーム-->
+<form id="post-form" class="post-form" method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>料理名
-        <input type="text" name="meal_name" value="{{ post.meal_name }}" required>
+
+    <!--写真を追加する-->
+    <label class="form-label">料理の写真を変更する</label>
+    <label for="image-input" class="image-upload">
+        <img id="preview" class="preview" alt="" 
+             {% if post.image_url %}src="{{ post.image_url }}"{% else %}hidden{% endif %}>
+        <div id="upload-placeholder" class="upload-placeholder"
+             {% if post.image_url %}hidden{% endif %}>
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/>
+                <circle cx="12" cy="13" r="3"/>
+            </svg>
+            <span>画像はありません（タップして追加）</span>
+            </div>
     </label>
-    <label>ひとこと
-        <textarea name="content" rows="4">{{ post.content or '' }}</textarea>
-    </label>
-    <label>写真を変更
-        <input type="file" name="picture" accept="image/*">
-    </label>
-    <button type="submit">保存</button>
-    <a href="{{ url_for('dev_posts' )}}">キャンセル</a>
+    <input type="file" id="image-input" name="picture" accept="image/*" hidden>
+
+    <!--料理のなまえ-->
+    <label for="meal_name" class="form-label">料理のなまえ</label>
+    <input type="text" id="meal_name" name="meal_name" class="form-input" value="{{ post.meal_name }}" required>
+
+    <!--料理コメント-->
+    <label for="content" class="form-label">コメント（任意）</label>
+    <textarea id="content" name="content" class="form-textarea" rows="5" >{{ post.content or '' }}</textarea>
 </form>
+
+<script>
+    //選んだ写真をプレビュー表示
+    const input = document.getElementById('image-input');
+    const preview = document.getElementById('preview');
+
+    input.addEventListener('change',()=>{
+        const file = input.files[0];
+        if (!file) return;
+        preview.src = URL.createObjectURL(file);
+     });
+</script>
 {% endblock %}
