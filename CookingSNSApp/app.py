@@ -268,6 +268,12 @@ def api_get_my_posts():
 #         return redirect(url_for('login_view'))
 
 #     return render_template('post/mypage.html')
+@app.route('/mypage', methods=['GET'])
+def dev_mypage():
+    if session.get('user_id') is None:
+        return redirect(url_for('login_view'))
+
+    return render_template('post/mypage.html')
 
 # 新規投稿[担当：タヌキ]
 @app.route('/meals/new', methods=['GET'])
