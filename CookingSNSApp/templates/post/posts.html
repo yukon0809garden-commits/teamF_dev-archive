@@ -14,14 +14,7 @@
     <h1 class="page-title">ホーム</h1>
 </header>
 
-{% set reaction_types = [
-    {"id": 1, "key": "like",  "label": "いいね！"},
-    {"id": 2, "key": "award", "label": "えらい！"},
-    {"id": 3, "key": "yummy", "label": "おいしそう！"},
-    {"id": 4, "key": "memo",  "label": "まねしたい！"},
-    {"id": 5, "key": "idea",  "label": "ナイスアイデア！"}
-] %}
-{% set current_user_id = session.get('user_id') or 1 %} <!--or 1は最終消す-->
+{% set current_user_id = session.get('user_id') %}
 
 <!--投稿カードをまとめる箱に、JavaScriptなどから使えるようCSRFトークンを持たせる。-->
 <div class="card-container" data-csrf="{{ csrf_token() }}">

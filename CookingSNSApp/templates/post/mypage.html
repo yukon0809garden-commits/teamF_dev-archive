@@ -24,12 +24,11 @@
     <section class="my-posts">
         <h2>過去の投稿</h2>
         <div class="post-grid">
-            {% for post in posts%}
-                <a href="{{url_for('dev_post_detail', id=post.id)}}"
-                   class="post-link">
-                    <img src="{{url_for('static', filename=post.picture)}}"
-                         alt="料理の写真">
-                </a>
+            {% for post in posts %}
+                <div class="post-link">
+                <img src="{{ url_for('static', filename=post.picture) }}"
+             alt="料理の写真">
+                </div>
             {% else %}
                 <p>まだ投稿がありません</p>
             {% endfor %}
