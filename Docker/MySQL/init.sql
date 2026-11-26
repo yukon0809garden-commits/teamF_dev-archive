@@ -41,12 +41,11 @@ CREATE TABLE
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 INSERT INTO stamp (content) VALUES
-    ('/static/stamps/heart.png',
-    '/static/stamps/sticky-note-plus.png',
-    '/static/stamps/lightbulb.png',
-    '/static/stamps/trophy.png',
-    '/static/stamps/utensils.png'
-    ); 
+    ('/static/stamps/heart.png'),
+    ('/static/stamps/sticky-note-plus.png'),
+    ('/static/stamps/lightbulb.png'),
+    ('/static/stamps/trophy.png'),
+    ('/static/stamps/utensils.png'); 
     --- stamp（画像データ）の元データ保管
 
 CREATE TABLE
