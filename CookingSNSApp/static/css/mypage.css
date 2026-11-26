@@ -1,23 +1,140 @@
-.mypage-container{
-    background-color: var(--bg-color);
-    color: var(--text-color);
+.profile{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background-color: var(--card-bg);
+    border-radius: 16px;
 }
 
-.mypage-container h1 {
+.profile-name{
+    font-size: 20px;
+    font-weight: 700;
     color: var(--primary-color);
+    overflow-wrap: anywhere;
 }
 
-.profile button {
-    background-color:var(--accent-color) ;
-    color :var(--bg-color) ;
+.logout-btn{
+    width: 160px;
+    height: 36px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--accent-color);
     border: none;
-    border-radius: 8px;
-    padding: 10px 24px;
+    border-radius: 999px;
     cursor: pointer;
 }
 
-.post-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+.section-title{
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: var(--text-sub);
+}
+
+body {
+    background-color: var(--bg-color);   /* ホームと同じクリーム背景 */
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;                 /* カードを画面の中央に */
+    justify-content: center;
+}
+
+.auth-container {
+    box-sizing: border-box;
+    width: 90%;
+    max-width: 400px;
+    min-height: 560px;
+    margin: 24px 0;
+    padding: 48px 0 40px;
+    text-align: center;
+    color: var(--bg-color);
+    background-color: #7D9678;
+    border-radius: 24px;                 /* meal-card に近い丸み */
+}
+
+.auth-logo {
+    width: 48px;
+}
+
+.login-title {
+    font-size: 28px;
+    line-height: 1.3;
+    margin: 16px 0 32px;
+}
+
+form {
+    width: 285px;
+    max-width: 90%;
+    margin: 0 auto;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.form-group + .form-group {
+    margin-top: 16px;                    /* 入力欄どうしの間隔 */
+}
+
+.form-group label {
+    font-size: 14px;
+    margin-bottom: 6px;                  /* ラベルと入力欄の間隔 */
+}
+
+.form-group input {
+    height: 45px;
+    padding: 0 14px;                     /* 文字が左端にくっつかないように */
+    font-size: 14px;
+    color: #4a4338;
+    background-color: rgba(247, 244, 235, 0.5);
+    border: none;
+    border-radius: 15px;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    outline: 2px solid var(--bg-color);  /* 入力中が分かるように */
+    background-color: rgba(247, 244, 235, 0.8);
+}
+
+form button {
+    width: 100%;
+    height: 45px;
+    margin-top: 32px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--bg-color);
+    background-color: var(--accent-color);
+    border: none;
+    border-radius: 999px;                /* 編集ボタンと同じ丸み */
+    cursor: pointer;
+}
+
+.signup-link,
+.login-link {
+    display: block;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--bg-color);
+    text-decoration: underline;          /* リンクだと分かるように */
+}
+
+/* 他のCSSの form / form button の設定を打ち消す */
+.profile form {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.profile .logout-btn {
+    display: inline-block;
+    width: 160px;
+    height: 36px;
+    margin: 0;
 }

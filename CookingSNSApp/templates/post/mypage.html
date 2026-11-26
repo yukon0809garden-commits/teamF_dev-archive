@@ -3,37 +3,80 @@
 {% block title %}マイページ{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" 
-      href="{{ url_for('static', filename='css/mypage.css')}}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/posts.css')}}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mypage.css')}}">
 {% endblock %}
 
 {% block content %}
-<main class="mypage-container">
-    <h1>マイページ</h1>
+{% from "post/_icons.html" import icon %}
+{% set reaction_types = [
+    {"id": 1, "key": "like",  "label": "いいね！"},
+    {"id": 2, "key": "award", "label": "えらい！"},
+    {"id": 3, "key": "yummy", "label": "おいしそう！"},
+    {"id": 4, "key": "memo",  "label": "まねしたい！"},
+    {"id": 5, "key": "idea",  "label": "ナイスアイデア！"}
+] %}
 
-    <section class="profile">
-        <h2>ユーザー名</h2>
-        <form action="{{url_for('logout')}}" method="POST">
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{csrf_token()}}">
-            <button type="submit">ログアウト</button>
-        </form>
-    </section>
+<header class="page-header">
+    <h1 class="page-title">マイページ</h1>
+</header>
 
-    <section class="my-posts">
-        <h2>過去の投稿</h2>
-        <div class="post-grid">
-            {% for post in posts %}
-                <div class="post-link">
-                <img src="{{ url_for('static', filename=post.picture) }}"
-             alt="料理の写真">
+<section class="profile">
+    <span class="profile-name">{{ user_name }}</span>
+    <form action="{{ url_for('logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="logout-btn">ログアウト</button>
+    </form>
+</section>
+
+<h2 class="section-title">これまでのごはん</h2>
+
+<div class="card-container" data-csrf="{{csrf_token()}}">
+    {% for post in posts %}
+    <div class="meal-card">
+        {% if post.picture %}
+        {% set img_path = post.picture if post.picture.startswith('uploads/') else 'images/' ~ post.picture %}
+        <img src="{{ url_for('static', filename=img_path) }}" alt="料理の写真">
+        {% endif %}
+        <div class="card-body">
+            <div class="card-user">
+                <div class="user-info">
+                    <span class="post-time">{{ post.time_text }}</span>
+                    </div>
+                    {% if post.editable %}
+                    <div class="owner-actions">
+                        <a href="{{ url_for('edit_post', post_id=post.id) }}" class="edit-btn">編集</a>
+                        <button type="button" class="delete-btn" data-post-id="{{post.id}}" aria-label="削除">
+                            <!--ゴミ箱アイコンの表示--->
+                            {{icon('trash', 20)}}
+                        </button>
+                    </div>
+                    {% endif %}
                 </div>
-            {% else %}
-                <p>まだ投稿がありません</p>
-            {% endfor %}
 
+                <h3 class="meal-title">{{post.meal_name}}</h3>
+
+                {% if post.content %}
+                <p class="meal-text" data-collapsible>{{post.content}}</p>
+                <button type="button" class="more-btn" hidden>もっと見る</button>
+                {% endif %}
+
+                <div class="card-footer">
+                    <div class="reactions" data-post-id="{{ post.id }}">
+                        {% for r in reaction_types if r.id in (post.received or []) %}
+                        <span class="receive-icon" data-type="{{ r.key }}" title="{{r.label}}">{{ icon(r.key, 20) }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
         </div>
-    </section>
-</main>
-{% endblock %}
+        {% else %}
+        <p class="empty-message">まだ投稿がありません</p>
+        {% endfor %}
+    </div>
+    {% endblock %}
+
+    {% block page_js %}
+    <script src="{{ url_for('static', filename='js/card.js')}}"></script>
+    {% endblock %}
