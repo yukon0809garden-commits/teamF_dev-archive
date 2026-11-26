@@ -13,8 +13,10 @@ EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
-DISPLAY_HOURS = 24 
+DISPLAY_HOURS = 24
 # 投稿の表示時間（２４時間のみ）
+EDIT_HOURS = 24
+# ※20261126追記　編集・削除できる時間（２４時間）
 app=Flask(__name__)
     # Flaskアプリを作成
 app.secret_key=os.getenv('SECRET_KEY')
@@ -187,6 +189,10 @@ def api_delete_post(post_id):                              # 【変更】手本(
         # 【変更】他人の投稿なので403エラー（権限なし）とJSONを返す
         return jsonify({'error': 'この投稿を削除する権限がありません'}), 403
 
+    # ※追記　24時間以降の投稿は削除できない
+    if not is_editable(post):
+        return jsonify({'error': '投稿から24時間を過ぎたため削除できません'}), 403
+
     Post.delete(post_id)
 
     # 【変更】画面移動ではなく、削除完了メッセージをJSONで返却
@@ -241,19 +247,30 @@ def api_get_posts():                                     # 【変更】手本(po
     # 【変更】HTML画面(render_template)ではなく、投稿リストをJSONで返却
     return jsonify(posts), 200
 # タイムライン画面（料理の投稿一覧画面）の表示
+#261125追記あり
 @app.route('/meals', methods=['GET'])
 def posts_view():
+    user_id = session.get('user_id')
     if session.get('user_id') is None:
         return redirect(url_for('login_view'))
+    return render_template('post/posts.html',posts=get_home_posts(user_id))
 
+#※261125追記 ホーム画面に表示する投稿を取得するための関数
+def get_home_posts(user_id):
+    #表示対象の投稿の情報を取得
     target_time = datetime.now() - timedelta(hours=DISPLAY_HOURS)
     posts = Post.get_since(target_time)
-
     for post in posts:
-        post['created_at'] = post['created_at'].strftime('%Y-%m-%d %H:%M')
         post['user_name'] = User.get_name_by_id(post['user_id'])
-
-    return render_template('post/posts.html', posts=posts)
+        post['time_text'] = post['created_at'].strftime('%m/%d %H:%M')
+        #投稿へのリアクションを取得
+        reactions = Reaction.get_by_posts_id(post['id'])
+        #リアクションの種類を一覧にする
+        post['received'] = [r['stamp_id'] for r in reactions]
+        post['my_reaction'] = next(
+            (r['stamp_id'] for r in reactions if r['user_id'] == user_id), None
+        )
+    return posts
 
 @app.route('/api/me/meals', methods=['GET'])
 def api_get_my_posts():
@@ -270,20 +287,33 @@ def api_get_my_posts():
 
     return jsonify(posts), 200
 
-# @app.route('/mypage', methods=['GET'])
-# def mypage_view():
-#     if session.get('user_id') is None:
-#         return redirect(url_for('login_view'))
+#マイページ
+# ※追記
+# 投稿を編集・削除できるかみる関数
+def is_editable(post):
+    """投稿から24時間以内ならTrue"""
+    #現在時刻から投稿日時を引く
+    return datetime.now() - post['created_at'] < timedelta(hours=EDIT_HOURS)
 
-#     return render_template('post/mypage.html')
 @app.route('/mypage', methods=['GET'])
-def dev_mypage():
-    user_id = session.get('user_id')
-    if user_id is None:
-        return redirect(url_for('login_view'))
+def mypage_view():
+     #ログインしているユーザーIDを確認し、投稿を取得
+     user_id = session.get('user_id')
+     if user_id is None:
+         return redirect(url_for('login_view'))
 
-    posts = Post.get_by_user_id(user_id)
-    return render_template('post/mypage.html', posts=posts)
+     posts = Post.get_by_user_id(user_id)
+     for post in posts:
+         post['time_text'] = post['created_at'].strftime('%m/%d %H:%M')
+         post['editable'] = is_editable(post)
+         reactions = Reaction.get_by_posts_id(post['id'])
+         post['received'] = [r['stamp_id'] for r in reactions]
+
+     return render_template(
+         'post/mypage.html',
+         posts=posts,
+         user_name=User.get_name_by_id(user_id),
+    )
 
 # 新規投稿[担当：タヌキ]
 @app.route('/meals/new', methods=['GET'])
@@ -329,6 +359,48 @@ def create_post():
     return redirect(url_for('posts_view'))
 
 
+@app.route('/posts/<int:post_id>/edit', methods=['GET', 'POST'])
+def edit_post(post_id):
+    user_id = session.get('user_id')
+    if user_id is None:
+        return redirect(url_for('login_view'))
+    #編集対象の投稿の取得
+    post = Post.find_by_id(post_id)
+    #指定した投稿が存在しないor投稿者とログイン者が違うときエラーを返す
+    if post is None or post['user_id'] != user_id:
+        abort(404)
+
+    #※追記
+    if not is_editable(post):
+        flash('投稿から24時間を過ぎたため編集できません', 'error')
+        return redirect(url_for('mypage_view')) 
+
+    #保存処理、フォームから入力内容を受け取る
+    if request.method == 'POST':
+        title = request.form.get('meal_name', '').strip()
+        content = request.form.get('content', '').strip()
+        if not title:
+            flash('料理名が入力されていません', 'error')
+            return redirect(url_for('edit_post', post_id=post_id))
+
+        picture = None
+        image_file = request.files.get('picture')
+        if image_file is not None and image_file.filename:
+            extension = Path(image_file.filename).suffix.lower()
+            if extension not in {'.jpg', '.jpeg', '.png', '.gif'}:
+                flash('画像ファイルの形式が正しくありません', 'error')
+                return redirect(url_for('edit_post', post_id=post_id))
+            filename = f'{uuid.uuid4()}{extension}'
+            upload_dir = Path(app.static_folder) / 'uploads'
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            image_file.save(upload_dir / filename)
+            picture = f'uploads/{filename}'
+
+        Post.update(post_id, title, content, picture)
+        flash('保存しました', 'success')
+        return redirect(url_for('posts_view'))
+    
+    return render_template('post/post_edit.html', post=post)
 
 # [担当：湯コン]
 # =======================================================================================================

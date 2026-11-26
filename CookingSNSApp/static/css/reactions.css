@@ -27,6 +27,7 @@
 .receive-icon{
     color: var(--reaction-color);
     line-height: 0;
+    padding: 4px;
 }
 
 .receive-icon svg{

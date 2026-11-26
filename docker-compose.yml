@@ -23,6 +23,8 @@ services:
       - MYSQL_USER=${DB_USER}
       - MYSQL_PASSWORD=${DB_PASSWORD}
     # .envファイルから環境変数を読み込む
+      - TZ=Asia/Tokyo
+    # 現在時刻を日本のものにする
     env_file:
       - .env
     # DBのコンテナのヘルスチェックを行う
@@ -56,6 +58,9 @@ services:
   app:
     # Flaskアプリ用のサービス設計
 
+    #現在時刻を日本の時刻に変更
+    environment:
+      - TZ=Asia/Tokyo
   
     # FlaskのDockerfileをビルドする
 

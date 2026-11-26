@@ -46,7 +46,7 @@ INSERT INTO stamp (content) VALUES
     ('/static/stamps/lightbulb.png'),
     ('/static/stamps/trophy.png'),
     ('/static/stamps/utensils.png'); 
-    --- stamp（画像データ）の元データ保管
+    -- stamp（画像データ）の元データ保管
 
 CREATE TABLE
     reaction (
