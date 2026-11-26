@@ -13,8 +13,10 @@ EMAIL_PATTERN = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 # メールのパターンを確認する
 SESSION_DAYS=30
 # セッションを続ける日数３０日
-DISPLAY_HOURS = 24 
+DISPLAY_HOURS = 24
 # 投稿の表示時間（２４時間のみ）
+EDIT_HOURS = 24
+# ※20261126追記　編集・削除できる時間（２４時間）
 app=Flask(__name__)
     # Flaskアプリを作成
 app.secret_key=os.getenv('SECRET_KEY')
@@ -187,6 +189,10 @@ def api_delete_post(post_id):                              # 【変更】手本(
         # 【変更】他人の投稿なので403エラー（権限なし）とJSONを返す
         return jsonify({'error': 'この投稿を削除する権限がありません'}), 403
 
+    # ※追記　24時間以降の投稿は削除できない
+    if not is_editable(post):
+        return jsonify({'error': '投稿から24時間を過ぎたため削除できません'}), 403
+
     Post.delete(post_id)
 
     # 【変更】画面移動ではなく、削除完了メッセージをJSONで返却
@@ -282,12 +288,32 @@ def api_get_my_posts():
     return jsonify(posts), 200
 
 #マイページ
+# ※追記
+# 投稿を編集・削除できるかみる関数
+def is_editable(post):
+    """投稿から24時間以内ならTrue"""
+    #現在時刻から投稿日時を引く
+    return datetime.now() - post['created_at'] < timedelta(hours=EDIT_HOURS)
+
 @app.route('/mypage', methods=['GET'])
 def mypage_view():
-     if session.get('user_id') is None:
+     #ログインしているユーザーIDを確認し、投稿を取得
+     user_id = session.get('user_id')
+     if user_id is None:
          return redirect(url_for('login_view'))
 
-     return render_template('post/mypage.html')
+     posts = Post.get_by_user_id(user_id)
+     for post in posts:
+         post['time_text'] = post['created_at'].strftime('%m/%d %H:%M')
+         post['editable'] = is_editable(post)
+         reactions = Reaction.get_by_posts_id(post['id'])
+         post['received'] = [r['stamp_id'] for r in reactions]
+
+     return render_template(
+         'post/mypage.html',
+         posts=posts,
+         user_name=User.get_name_by_id(user_id),
+    )
 
 # 新規投稿[担当：タヌキ]
 @app.route('/meals/new', methods=['GET'])
@@ -343,6 +369,11 @@ def edit_post(post_id):
     #指定した投稿が存在しないor投稿者とログイン者が違うときエラーを返す
     if post is None or post['user_id'] != user_id:
         abort(404)
+
+    #※追記
+    if not is_editable(post):
+        flash('投稿から24時間を過ぎたため編集できません', 'error')
+        return redirect(url_for('mypage_view')) 
 
     #保存処理、フォームから入力内容を受け取る
     if request.method == 'POST':
